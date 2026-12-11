@@ -1,0 +1,42 @@
+name: Ошибка запуска или проверки
+description: Сообщить о воспроизводимой проблеме с клиентом, установкой или сетью
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Это публичная форма. Удалите токены, cookie, параметры OAuth, приватные пути и идентификаторы. Не прикладывайте необработанный захват трафика.
+  - type: input
+    id: versions
+    attributes:
+      label: ОС и версии
+      description: Укажите платформу, TenguBox, Node.js и клиент Claude.
+      placeholder: Windows 11 x64, TenguBox 0.2.0, Node 24, Desktop 19.9903.1
+    validations:
+      required: true
+  - type: dropdown
+    id: path
+    attributes:
+      label: Где произошла ошибка
+      options:
+        - Установка или удаление
+        - Claude Code
+        - Claude Desktop
+        - Прокси или hosts
+        - Проверка или отчёт
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести
+      description: Приведите команды и опишите исходное состояние.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Ожидание и результат
+      description: Что ожидали и что увидели? Для сети укажите длительность и счётчики до и после.
+    validations:
+      required: true
