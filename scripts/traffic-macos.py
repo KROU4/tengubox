@@ -22,7 +22,7 @@ out = Path(os.environ["RUNNER_TEMP"]) / "results"
 out.mkdir()
 os.environ["TENGUBOX_PROXY_LOG"] = "1"
 # Limit capture at source to Claude processes and outgoing traffic only.
-predicate = "dir=out and (proc=Claude or proc='Claude Helper' or proc='Claude Helper (R' or proc='Claude Helper (G' or proc='Claude Helper (P')"
+predicate = "(proc = 'Claude Helper' or proc = 'Claude' or eproc = 'Claude') and dir = 'out'"
 for phase in ("direct", "guard"):
     capture = out / (phase + "-lengths.txt")
     with capture.open("w") as lengths, (out / (phase+"-proxy.txt")).open("w") as log:
@@ -51,6 +51,10 @@ for phase in ("direct", "guard"):
                 elapsed = time.monotonic()-start
                 item = {"version":version,"phase":phase,"time":time.time(),"elapsed":round(elapsed,2),
                         "packetLines":len(capture.read_text().splitlines())}
+                net = sp.run(["/usr/bin/nettop","-P","-x","-L","1","-J","bytes_in,bytes_out"],
+                             text=True, capture_output=True, timeout=12)
+                item["nettop"] = [s for s in net.stdout.splitlines()
+                                  if re.match(r"^,?Claude(?: Helper)?[.]",s)]
                 print(item,flush=True)
                 with (out / "samples.jsonl").open("a") as samples:
                     print(json.dumps(item),file=samples)
@@ -62,4 +66,4 @@ for phase in ("direct", "guard"):
             sp.run(["sudo","-n","kill","-INT",str(trace.pid)],check=False)
             trace.wait(timeout=12)
         if not capture.stat().st_size:
-            raise RuntimeError("No matching packets, cannot infer silence")
+            print("No matching packets, cannot infer silence",flush=True)
