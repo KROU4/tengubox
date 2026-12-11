@@ -4,7 +4,7 @@ $bundle = if ($PSScriptRoot) { Join-Path $PSScriptRoot '..\dist\tengubox.cjs' }
 if ($bundle -and (Test-Path -LiteralPath $bundle)) {
     & node $bundle install
 } else {
-    $base = 'https://github.com/KROU4/tengubox/releases/download/v0.2.0'
+    $base = 'https://github.com/KROU4/tengubox/releases/download/v0.3.0'
     New-Item -ItemType Directory -Force -Path $root | Out-Null
     $stage = Join-Path $root ("download-" + [guid]::NewGuid() + ".cjs")
     try {

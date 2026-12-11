@@ -1,0 +1,40 @@
+name: Windows strict acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feature/desktop-strict-030]
+    paths:
+      - .github/workflows/strict-windows.yml
+      - scripts/strict-windows.ps1
+      - scripts/install.*
+      - scripts/uninstall.*
+      - packages/main.cjs
+      - packages/core/install.cjs
+      - packages/desktop/**
+      - packages/netguard/strict*
+      - packages/netguard/desktop-*
+      - patches/desktop.json
+permissions:
+  contents: read
+jobs:
+  strict:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Observe signed Claude Desktop on a disposable VM
+        shell: pwsh
+        run: ./scripts/strict-windows.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-strict-observations
+          path: ${{ runner.temp }}/strict-windows-results/
+          retention-days: 7

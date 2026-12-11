@@ -23,13 +23,15 @@ async function run(command, args) {
       return require("./core/install.cjs").uninstall();
     case "desktop":
       return require("./desktop/index.cjs").desktop(args, __filename);
+    case "strict":
+      return require("./netguard/strict.cjs").strict(args);
     case "doctor":
       return require("./core/doctor.cjs").doctor(version, profile);
     default:
       if (command && !["help", "--help", "-h"].includes(command))
         throw Error("Unknown command. Run tengubox --help");
       console.log(
-        `TenguBox ${version} | claude [args...] | desktop [args...] | install | uninstall | doctor | verify [--online] [--cli] | hosts add/remove | proxy [port] | sink [port] | clean [--apply]`,
+        `TenguBox ${version} | claude [args...] | desktop [--strict] [args...] | strict enable/status/disable (Windows) | install | uninstall | doctor | verify [--online] [--cli] | hosts add/remove | proxy [port] | sink [port] | clean [--apply]`,
       );
   }
 }
