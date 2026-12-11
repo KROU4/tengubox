@@ -1,0 +1,65 @@
+"""Anonymous, process-filtered outbound packet lengths on a disposable macOS VM."""
+import os
+import signal
+import json
+import re
+import sys
+import time
+import subprocess as sp
+from pathlib import Path
+from runpy import run_path
+
+if sys.platform != "darwin" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted":
+    raise SystemExit("A disposable hosted macOS VM is required")
+helper = run_path("scripts/update-desktop.py")
+version = sys.argv[1]
+package = next(row for row in helper["PACKAGES"] if row[0] == version)
+if helper["APP"].exists() or (Path.home() / "Library/Application Support/Claude").exists():
+    raise SystemExit("Expected a fresh user profile")
+helper["install_package"](*package)
+sp.run(["node", "dist/tengubox.cjs", "install"], check=True)
+out = Path(os.environ["RUNNER_TEMP"]) / "results"
+out.mkdir()
+os.environ["TENGUBOX_PROXY_LOG"] = "1"
+# Limit capture at source to Claude processes and outgoing traffic only.
+predicate = "dir=out and (proc=Claude or proc='Claude Helper' or proc='Claude Helper (R' or proc='Claude Helper (G' or proc='Claude Helper (P')"
+for phase in ("direct", "guard"):
+    capture = out / (phase + "-lengths.txt")
+    with capture.open("w") as lengths, (out / (phase+"-proxy.txt")).open("w") as log:
+        trace = sp.Popen(["sudo","-n","/usr/sbin/tcpdump","-i","pktap,all","-Q",predicate,
+                          "-k","NP","-l","-nn","-tt","-q","-s","96","tcp or udp"], stdout=lengths)
+        time.sleep(2)
+        if trace.poll() is not None:
+            raise RuntimeError("Packet observer unavailable")
+        profile = "--user-data-dir=" + os.environ["RUNNER_TEMP"] + "/profile-" + phase
+        if phase == "direct":
+            app = sp.Popen([str(helper["APP"] / "Contents/MacOS/Claude"),profile],
+                           stdout=sp.DEVNULL,stderr=sp.DEVNULL)
+            pid = app.pid
+        else:
+            app = sp.Popen([helper["LAUNCHER"],"desktop",profile], stdout=log)
+            time.sleep(5)
+            pid = int(re.search(r"pid (\d+) launched", (out / (phase+"-proxy.txt")).read_text())[1])
+        try:
+            time.sleep(15)
+            start = time.monotonic()
+            duration = 1800 if phase=="guard" else 15
+            while True:
+                os.kill(pid,0)
+                if trace.poll() is not None or app.poll() is not None:
+                    raise RuntimeError("Observer or application stopped")
+                elapsed = time.monotonic()-start
+                item = {"version":version,"phase":phase,"time":time.time(),"elapsed":round(elapsed,2),
+                        "packetLines":len(capture.read_text().splitlines())}
+                print(item,flush=True)
+                with (out / "samples.jsonl").open("a") as samples:
+                    print(json.dumps(item),file=samples)
+                if elapsed>=duration: break
+                time.sleep(min(60,duration-elapsed))
+        finally:
+            os.kill(pid,signal.SIGTERM)
+            app.wait(timeout=20)
+            sp.run(["sudo","-n","kill","-INT",str(trace.pid)],check=False)
+            trace.wait(timeout=12)
+        if not capture.stat().st_size:
+            raise RuntimeError("No matching packets, cannot infer silence")
