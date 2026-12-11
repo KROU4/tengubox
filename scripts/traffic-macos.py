@@ -13,6 +13,7 @@ if sys.platform != "darwin" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted
     raise SystemExit("A disposable hosted macOS VM is required")
 helper = run_path("scripts/update-desktop.py")
 version = sys.argv[1]
+dns_only = "--dns" in sys.argv[2:]
 package = next(row for row in helper["PACKAGES"] if row[0] == version)
 if helper["APP"].exists() or (Path.home() / "Library/Application Support/Claude").exists():
     raise SystemExit("Expected a fresh user profile")
@@ -44,9 +45,13 @@ def stop_observer(trace):
 
 for phase in ("direct", "guard"):
     capture = out / (phase + "-lengths.txt")
+    flags = ["-q", "-s", "96", "tcp or udp"]
+    if dns_only:
+        capture = helper["TEMP"] / (phase + "-queries.txt")
+        flags = ["-s", "256", "udp dst port 53"]
     with capture.open("w") as lengths, (out / (phase+"-proxy.txt")).open("w") as log:
         trace = sp.Popen(["sudo","-n","/usr/sbin/tcpdump","-i","pktap,all","-Q",predicate,
-                          "-k","NP","-l","-nn","-tt","-q","-s","96","tcp or udp"], stdout=lengths)
+                          "-k","NP","-l","-nn","-tt",*flags], stdout=lengths)
         time.sleep(2)
         if trace.poll() is not None:
             raise RuntimeError("Packet observer unavailable")
@@ -62,7 +67,7 @@ for phase in ("direct", "guard"):
         try:
             time.sleep(15)
             start = time.monotonic()
-            duration = 1800 if phase=="guard" else 15
+            duration = 1800 if phase=="guard" and not dns_only else 15
             while True:
                 os.kill(pid,0)
                 if trace.poll() is not None or app.poll() is not None:
@@ -85,3 +90,14 @@ for phase in ("direct", "guard"):
             stop_observer(trace)
         if not capture.stat().st_size:
             print("No matching packets, cannot infer silence",flush=True)
+        if dns_only:
+            from collections import Counter
+            names = Counter()
+            for line in capture.read_text().splitlines():
+                match = re.search(r"(?:A|AAAA|HTTPS)\? ([a-z0-9._-]+)\.",line,re.I)
+                if match:
+                    # Abstract dynamic labels. The runner has no signed-in user.
+                    name = re.sub(r"\b[a-f0-9]{10,}\.", "*.", match[1].lower())
+                    names[name] += 1
+            (out / (phase+"-dns.json")).write_text(json.dumps(names, indent=2))
+            print("Observed DNS question counts", names, flush=True)

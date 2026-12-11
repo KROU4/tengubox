@@ -1,4 +1,5 @@
 name: Anonymous Desktop packet lengths
+run-name: ${{ github.event_name == 'push' && 'Cold start DNS follow-up' || 'Full desktop idle trace' }}
 on:
   workflow_dispatch:
   push:
@@ -23,10 +24,10 @@ jobs:
           node-version: 24
       - run: npm ci && npm run build
       - name: Record Claude-only packet lengths on an empty profile
-        run: python3 scripts/traffic-macos.py '${{ matrix.version }}'
+        run: python3 scripts/traffic-macos.py '${{ matrix.version }}' ${{ github.event_name == 'push' && '--dns' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lengths-${{ matrix.version }}
+          name: observation-${{ matrix.version }}
           path: ${{ runner.temp }}/results/
           retention-days: 7
