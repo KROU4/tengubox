@@ -1,3 +1,11 @@
+# v0.2.0 • Pre-release
+
+- Desktop now starts a loopback proxy unless an upstream proxy is configured. An optional mitmdump addon handles HTTPS sink tests.
+- Recorded process-filtered macOS packets and Windows TCP states. Direct connections were observed. Encrypted request bodies and zero telemetry remain unverified.
+- Fixed a hosts rollback race that could leave four stale resolver entries on macOS.
+- Recorded two consecutive in-place upgrades with signed macOS packages and two hosts install and removal cycles each on Windows and macOS.
+- No live login or model response was available. See the [evidence](docs/evidence/README.md) and [platform matrix](docs/platform-matrix.md) before use.
+
 # v0.1.0
 
 - Launch Claude Code and Desktop with privacy settings and inspect matching rules with doctor.
