@@ -1,9 +1,13 @@
 """Optional mitmdump addon. Run only on a dedicated local test proxy."""
+
 import json
 from pathlib import Path
+
 from mitmproxy import http
 
-ALLOWED = frozenset(json.loads(Path(__file__).with_name("desktop-hosts.json").read_text()))
+ALLOWED = frozenset(
+    json.loads(Path(__file__).with_name("desktop-hosts.json").read_text())
+)
 
 
 def request(flow: http.HTTPFlow) -> None:
