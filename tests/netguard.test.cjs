@@ -72,3 +72,22 @@ test("retention previews first, ignores links, other project files and fresh dat
   assert.ok(fs.existsSync(join(external, "other")));
   assert.equal(fs.readdirSync(join(dir, "projects")).length, 2);
 });
+test("Windows lookup refusal needs an observed ENOENT and the complete managed block", async (t) => {
+  const { dnsStatus } = require("../packages/netguard/verify.cjs");
+  const path = join(temp(t), "hosts");
+  const probe = async () => {
+    throw Object.assign(Error("lookup"), { code: "ENOENT" });
+  };
+  fs.writeFileSync(path, "127.0.0.1 localhost");
+  assert.equal(await dnsStatus(domains[0], probe, "win32", path), "unclear");
+  manage("add", path);
+  assert.equal(await dnsStatus(domains[0], probe, "win32", path), "blocked");
+  assert.equal(await dnsStatus(domains[0], probe, "darwin", path), "unclear");
+  assert.equal(await dnsStatus("other.invalid", probe, "win32", path), "unclear");
+  assert.equal(
+    await dnsStatus(domains[0], async () => [{ address: "192.0.2.1" }], "win32", path),
+    "unclear",
+  );
+  fs.writeFileSync(path, "# tengubox begin\n");
+  assert.equal(await dnsStatus(domains[0], probe, "win32", path), "unclear");
+});

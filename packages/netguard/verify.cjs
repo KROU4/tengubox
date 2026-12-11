@@ -3,14 +3,18 @@ const tls = require("node:tls");
 const { execFileSync } = require("node:child_process");
 const { environment } = require("../cli-shim/index.cjs");
 const { domains, allowed } = require("./policy.cjs");
-async function dnsStatus(host) {
+const { hasManagedBlock } = require("./hosts.cjs");
+async function dnsStatus(host, resolve = lookup, platform = process.platform, hostsPath) {
   try {
-    const ips = await lookup(host, { all: true });
+    const ips = await resolve(host, { all: true });
     return ips.length &&
       ips.every(({ address: a }) => ["0.0.0.0", "::", "127.0.0.1", "::1"].includes(a))
       ? "blocked"
       : "unclear";
-  } catch {
+  } catch (e) {
+    // WinSock returns ENOENT when both zero-address mappings are active.
+    if (platform === "win32" && e.code === "ENOENT" && hasManagedBlock(host, hostsPath))
+      return "blocked";
     return "unclear";
   }
 }
@@ -84,4 +88,4 @@ async function verify(file, args) {
     "node = loopback replay with preload. system = DNS for intake, TLS for working hosts (--online). Native app traffic: unclear.",
   );
 }
-module.exports = { verify, probe };
+module.exports = { verify, probe, dnsStatus };

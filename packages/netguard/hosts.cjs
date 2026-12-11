@@ -66,4 +66,13 @@ function manage(action, path = hosts) {
   }
   return true;
 }
-module.exports = { render, manage };
+function hasManagedBlock(host, path = hosts) {
+  if (!domains.includes(host)) return false;
+  try {
+    const raw = fs.readFileSync(path, "latin1");
+    return render(raw, true) === raw;
+  } catch {
+    return false;
+  }
+}
+module.exports = { render, manage, hasManagedBlock };
