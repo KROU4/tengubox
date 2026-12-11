@@ -9,11 +9,14 @@ if ($bundle -and (Test-Path -LiteralPath $bundle)) {
     $stage = Join-Path $root ("download-" + [guid]::NewGuid() + ".cjs")
     try {
         Invoke-WebRequest -UseBasicParsing "$base/tengubox.cjs" -OutFile $stage
-        $expected = ((Invoke-RestMethod "$base/SHA256SUMS") -split '\s+')[0]
+        Invoke-WebRequest -UseBasicParsing "$base/SHA256SUMS" -OutFile "$stage.sha256"
+        $line = Get-Content -LiteralPath "$stage.sha256" | Where-Object { $_ -match '^[a-fA-F0-9]{64}  tengubox\.cjs$' }
+        if (@($line).Count -ne 1) { throw 'Invalid checksum manifest' }
+        $expected = $line.Substring(0, 64)
         if ((Get-FileHash -Algorithm SHA256 $stage).Hash -ne $expected) { throw 'Checksum mismatch' }
         & node $stage install
     } finally {
-        Remove-Item -LiteralPath $stage -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $stage, "$stage.sha256" -Force -ErrorAction SilentlyContinue
     }
 }
 if ($LASTEXITCODE -ne 0) { throw 'Installation failed' }

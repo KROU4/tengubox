@@ -26,8 +26,9 @@ function install(source) {
   const data = fs.readFileSync(source);
   atomic(manifest, JSON.stringify({ owner: "TenguBox", format: 1 }));
   atomic(bundle, data, 0o700);
+  // End the batch context before Node removes the active .cmd on uninstall.
   const wrapper = windows
-    ? '@echo off\r\nnode "%~dp0tengubox.cjs" %*\r\n'
+    ? '@(goto) 2>nul & node "%~dp0tengubox.cjs" %*\r\n'
     : '#!/bin/sh\nexec node "$(dirname "$0")/tengubox.cjs" "$@"\n';
   atomic(command, wrapper, 0o700);
   console.log("Installed in ~/.tengubox/bin. Add that directory to PATH for your session.");

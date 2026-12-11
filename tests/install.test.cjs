@@ -47,7 +47,15 @@ test("real installer and wrapper work from a home with spaces, uninstall twice",
      fs[key]=(file,...args)=>orig(file===system?join(__dirname,"hosts"):file,...args);
     }`,
   );
-  for (let i = 0; i < 2; i++) run(process.execPath, ["--require", sandbox, bundle, "uninstall"]);
+  options.env.NODE_OPTIONS = `--require="${sandbox.replaceAll("\\", "/")}"`;
+  if (win)
+    run("powershell.exe", [
+      "-NoProfile",
+      "-Command",
+      '& "$env:USERPROFILE\\.tengubox\\bin\\tengubox.cmd" uninstall; exit $LASTEXITCODE',
+    ]);
+  else run(join(bin, "tengubox"), ["uninstall"]);
+  run(process.execPath, [bundle, "uninstall"]);
   assert.equal(fs.existsSync(bin), false);
   assert.equal(fs.readFileSync(join(home, ".tengubox", "unrelated"), "utf8"), "keep");
 });
