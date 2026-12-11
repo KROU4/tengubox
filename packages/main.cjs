@@ -7,12 +7,22 @@ async function run(command, args) {
       return console.log(version);
     case "claude":
       return launch(args, __filename);
+    case "verify":
+      return require("./netguard/verify.cjs").verify(__filename, args);
+    case "hosts":
+      return require("./netguard/hosts.cjs").manage(args[0]);
+    case "sink":
+      return require("./netguard/sink.cjs").sink(args[0]);
+    case "clean":
+      return require("./core/clean.cjs").clean(args);
     case "doctor":
       return console.log(JSON.stringify({ version, profile }, null, 2));
     default:
       if (command && !["help", "--help", "-h"].includes(command))
         throw Error("Unknown command. Run tengubox --help");
-      console.log(`TenguBox ${version} | claude [args...] | doctor`);
+      console.log(
+        `TenguBox ${version} | claude [args...] | doctor | verify [--online] | hosts add/remove | sink [port] | clean [--apply]`,
+      );
   }
 }
 if (require.main === module) {
