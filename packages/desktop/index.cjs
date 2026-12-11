@@ -10,7 +10,7 @@ function findDesktop() {
   if (process.platform === "win32") {
     try {
       const msix = execFileSync(
-        "powershell.exe",
+        join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
         [
           "-NoProfile",
           "-NonInteractive",

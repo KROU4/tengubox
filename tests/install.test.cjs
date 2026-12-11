@@ -23,6 +23,10 @@ test("real installer and wrapper work from a home with spaces, uninstall twice",
       ]);
     else run("sh", ["scripts/install.sh", bundle]);
   }
+  if (win) {
+    fs.writeFileSync(join(home, "node.cmd"), "@exit /b 92\r\n");
+    options.cwd = home;
+  }
   const output = win
     ? run("powershell.exe", [
         "-NoProfile",

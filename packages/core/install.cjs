@@ -28,7 +28,7 @@ function install(source) {
   atomic(bundle, data, 0o700);
   // End the batch context before Node removes the active .cmd on uninstall.
   const wrapper = windows
-    ? '@(goto) 2>nul & node "%~dp0tengubox.cjs" %*\r\n'
+    ? `@(goto) 2>nul & "${process.execPath.replaceAll("%", "%%")}" "%~dp0tengubox.cjs" %*\r\n`
     : '#!/bin/sh\nexec node "$(dirname "$0")/tengubox.cjs" "$@"\n';
   atomic(command, wrapper, 0o700);
   console.log("Installed in ~/.tengubox/bin. Add that directory to PATH for your session.");
