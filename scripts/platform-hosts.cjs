@@ -77,8 +77,13 @@ function state(phase, hasFiles, hasBlock) {
   assert.equal(text.slice(block[0].length), baseline.toString("utf8").replace(/^\uFEFF/, ""));
 }
 async function resolveDomains(phase, active) {
+  const started = Date.now();
+  let first;
   let observations;
-  for (let attempt = 0; attempt < 15; attempt++) {
+  // macOS may keep individual entries in its local resolver after rollback.
+  // Record both observations and wait for natural expiry without flushing it.
+  const deadline = started + (win ? 15000 : 90000);
+  for (;;) {
     observations = Object.fromEntries(
       await Promise.all(
         domains.map(async (host) => {
@@ -96,10 +101,17 @@ async function resolveDomains(phase, active) {
         }),
       ),
     );
-    if (Object.values(observations).every((v) => isBlocked(v) === active)) break;
+    first ??= observations;
+    if (Object.values(observations).every((v) => isBlocked(v) === active) || Date.now() >= deadline)
+      break;
     await delay(1000);
   }
-  report({ phase, resolver: observations });
+  report({
+    phase,
+    resolver: observations,
+    elapsedMs: Date.now() - started,
+    first: first === observations ? undefined : first,
+  });
   assert.ok(
     Object.values(observations).every((v) => isBlocked(v) === active),
     "Unexpected resolver result",
