@@ -106,7 +106,13 @@ async function resolveDomains(phase, active) {
   );
 }
 function isBlocked(list) {
-  return list.length > 0 && list.every((addr) => ["0.0.0.0", "::"].includes(addr));
+  // Windows can return ENOENT for a hosts mapping to unspecified addresses.
+  // Require its absence before the edit and after both rollbacks. ENOTFOUND
+  // by itself (including a nonexistent domain) never qualifies as blocking.
+  return (
+    (win && list.length === 1 && list[0] === "ENOENT") ||
+    (list.length > 0 && list.every((addr) => ["0.0.0.0", "::"].includes(addr)))
+  );
 }
 // Receive only a synthetic marker. Never connect to a real telemetry endpoint,
 // even if DNS caches are stale or the system hosts implementation regresses.
@@ -149,6 +155,7 @@ async function observeSockets(phase) {
       const { result, received } = observations[host];
       assert.ok(
         (result === "local" && received === 14) ||
+          (win && result === "ENOENT" && received === 0) ||
           (["EADDRNOTAVAIL", "ECONNREFUSED", "EINVAL", "ENETUNREACH"].includes(result) &&
             received === 0),
         `${host} ${result}`,
