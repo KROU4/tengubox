@@ -27,6 +27,8 @@ function wrapFetch(fetch) {
   };
 }
 function enable() {
+  // Native Claude strips OTEL_* from the environment of local MCP servers.
+  Object.assign(process.env, require("./index.cjs").profile);
   for (const [client, protocol] of [
     [http, "http:"],
     [https, "https:"],

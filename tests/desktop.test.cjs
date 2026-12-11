@@ -20,7 +20,7 @@ test("hash change re-evaluates patch matchers, never writes the archive", async 
   const dir = fs.mkdtempSync(join(tmpdir(), "tengu-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const target = { exe: process.execPath, archive: join(dir, "app.asar") };
-  for (const version of ["6.1.0", "6.2.0", "7.0.0"]) {
+  for (const version of ["6.1.0", "6.2.0", "7.0.0", "19.9903.1"]) {
     const bytes = archive(version);
     fs.writeFileSync(target.archive, bytes);
     const info = await inspect(target);

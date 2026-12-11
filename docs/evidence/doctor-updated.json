@@ -1,0 +1,56 @@
+{
+  "version": "0.1.0",
+  "launchProfile": {
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_BUG_COMMAND": "1",
+    "DISABLE_FEEDBACK_COMMAND": "1",
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+    "CLAUDE_CODE_DISABLE_FEATURE_FLAGS": "1",
+    "DISABLE_GROWTHBOOK": "1",
+    "DO_NOT_TRACK": "1",
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
+    "OTEL_SDK_DISABLED": "true",
+    "OTEL_LOGS_EXPORTER": "none",
+    "OTEL_TRACES_EXPORTER": "none",
+    "OTEL_METRICS_EXPORTER": "none"
+  },
+  "cli": {
+    "version": "2.1.346",
+    "sha256": "04bb534359956e47bd24441143fa86687b55054b6fc4ed7951ae7428589a655a",
+    "preload": "Node processes only"
+  },
+  "desktop": {
+    "version": "19.9903.1",
+    "exeHash": "f5d7f55db6b26fa086fda07df2f263fc0a941b1b2aa93f4bbaa687f6c6aa9eb2",
+    "archiveHash": "85c7ed7770a4ccd6fe24ce6f4daffc78106717f267ad9fd986f5862fa4162201",
+    "patches": [
+      {
+        "id": "desktop-code-opt-out",
+        "status": "matched"
+      },
+      {
+        "id": "desktop-code-flags",
+        "status": "matched"
+      }
+    ],
+    "lastLaunch": [
+      {
+        "id": "desktop-code-opt-out",
+        "status": "applied to launch environment"
+      },
+      {
+        "id": "desktop-code-flags",
+        "status": "applied to launch environment"
+      }
+    ],
+    "archive": "unmodified",
+    "shellTraffic": "unclear"
+  },
+  "settings": {
+    "user": "absent",
+    "global": "absent",
+    "project": "absent",
+    "local": "absent"
+  }
+}

@@ -30,7 +30,7 @@ test("preloaded Node and its child block HTTP, HTTPS, fetch and preserve normal 
    }finally{server.close()}
  });`;
   const r = spawnSync(process.execPath, ["-e", source], {
-    env: environment(file),
+    env: { ...environment(file), OTEL_SDK_DISABLED: undefined },
     encoding: "utf8",
     timeout: 15000,
   });

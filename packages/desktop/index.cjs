@@ -66,6 +66,7 @@ function asarVersion(bytes) {
 }
 function applicable(version, range) {
   if (!version || !/^\d+\.\d+\.\d+$/.test(version)) return false;
+  if (range.includes(" || ")) return range.split(" || ").some((part) => applicable(version, part));
   const match = /^>=(\d+\.\d+\.\d+) <(\d+\.\d+\.\d+)$/.exec(range);
   if (!match) return false;
   const cmp = (v) => version.localeCompare(v, "en", { numeric: true });
@@ -111,7 +112,11 @@ async function desktop(args, file) {
   const info = await inspect(target);
   for (const p of info.patches) if (p.reason) console.error(p.id, "не применён:", p.reason);
   const env = environment(file);
-  for (const rule of rules) for (const key of Object.keys(rule.replace)) delete env[key];
+  for (const rule of rules)
+    for (const key of Object.keys(rule.replace)) {
+      if (process.env[key] === undefined) delete env[key];
+      else env[key] = process.env[key];
+    }
   Object.assign(env, info.env);
   const child = spawn(target.exe, args, {
     env,

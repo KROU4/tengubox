@@ -10,7 +10,7 @@
     "tengubox": "dist/tengubox.cjs"
   },
   "scripts": {
-    "build": "esbuild packages/main.cjs --bundle --platform=node --target=node20 --outfile=dist/tengubox.cjs",
+    "build": "esbuild packages/main.cjs --bundle --loader:.fixture=text --platform=node --target=node20 --outfile=dist/tengubox.cjs",
     "lint": "biome lint packages tests scripts",
     "format": "biome format --write packages tests scripts",
     "test": "node --test",

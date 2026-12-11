@@ -27,7 +27,7 @@ async function run(command, args) {
       if (command && !["help", "--help", "-h"].includes(command))
         throw Error("Unknown command. Run tengubox --help");
       console.log(
-        `TenguBox ${version} | claude [args...] | desktop [args...] | install | uninstall | doctor | verify [--online] | hosts add/remove | sink [port] | clean [--apply]`,
+        `TenguBox ${version} | claude [args...] | desktop [args...] | install | uninstall | doctor | verify [--online] [--cli] | hosts add/remove | sink [port] | clean [--apply]`,
       );
   }
 }

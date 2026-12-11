@@ -1,0 +1,25 @@
+┌─────────┬───────────────────────────────────────┬───────────┬───────────┐
+│ (index) │ target                                │ node      │ system    │
+├─────────┼───────────────────────────────────────┼───────────┼───────────┤
+│ 0       │ 'o1158394.ingest.us.sentry.io/'       │ 'blocked' │ 'unclear' │
+│ 1       │ 'api.segment.io/'                     │ 'blocked' │ 'unclear' │
+│ 2       │ 'api.statsig.com/'                    │ 'blocked' │ 'unclear' │
+│ 3       │ 'statsig.anthropic.com/'              │ 'blocked' │ 'unclear' │
+│ 4       │ 'http-intake.logs.us5.datadoghq.com/' │ 'blocked' │ 'unclear' │
+│ 5       │ 'browser-intake-datadoghq.com/'       │ 'blocked' │ 'unclear' │
+│ 6       │ 'browser-intake-ap1-datadoghq.com/'   │ 'blocked' │ 'unclear' │
+│ 7       │ 'browser-intake-ap2-datadoghq.com/'   │ 'blocked' │ 'unclear' │
+│ 8       │ 'browser-intake-us3-datadoghq.com/'   │ 'blocked' │ 'unclear' │
+│ 9       │ 'browser-intake-us5-datadoghq.com/'   │ 'blocked' │ 'unclear' │
+│ 10      │ 'collector.invalid/v1/metrics'        │ 'blocked' │ 'unclear' │
+│ 11      │ 'collector.invalid/v1/traces'         │ 'blocked' │ 'unclear' │
+│ 12      │ 'collector.invalid/v1/logs'           │ 'blocked' │ 'unclear' │
+│ 13      │ 'api.anthropic.com/'                  │ 'allowed' │ 'allowed' │
+│ 14      │ 'claude.ai/'                          │ 'allowed' │ 'allowed' │
+│ 15      │ 'console.anthropic.com/'              │ 'allowed' │ 'allowed' │
+│ 16      │ 'api.github.com/'                     │ 'allowed' │ 'allowed' │
+│ 17      │ 'storage.googleapis.com/'             │ 'allowed' │ 'allowed' │
+└─────────┴───────────────────────────────────────┴───────────┴───────────┘
+{"wrapped":false,"code":0,"calls":3,"read":true,"tool":true,"profile":false,"nativeExports":4,"mcpExports":1,"response":true}
+{"wrapped":true,"code":0,"calls":3,"read":true,"tool":true,"profile":true,"nativeExports":0,"mcpExports":0,"response":true}
+node = loopback replay with preload. system = DNS for intake, TLS for working hosts (--online). Native app traffic: unclear.

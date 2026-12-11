@@ -79,6 +79,7 @@ async function verify(file, args) {
     }),
   );
   console.table(rows);
+  if (args.includes("--cli")) await require("../../scripts/proof.cjs").proof(file);
   console.log(
     "node = loopback replay with preload. system = DNS for intake, TLS for working hosts (--online). Native app traffic: unclear.",
   );
