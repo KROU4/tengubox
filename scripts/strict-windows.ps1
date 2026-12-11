@@ -19,7 +19,7 @@ $node = (Get-Command node.exe).Source
 $installation = Join-Path (& $node -p "require('node:os').homedir()") '.tengubox'
 $hostsFile = Join-Path $env:SystemRoot 'System32/drivers/etc/hosts'
 $policyKey = 'HKLM:\SOFTWARE\Policies\Claude'
-$markerKey = 'HKLM:\SOFTWARE\TenguBox\Strict'
+$markerKey = 'HKLM:\SOFTWARE\TenguBox'
 $proxyPort = 17843
 $proxy = "http://127.0.0.1:$proxyPort"
 $env:TENGUBOX_PROXY_LOG = '1'
@@ -47,8 +47,10 @@ function Get-PolicyValue {
 
 function Get-StrictState {
     $rules = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name 'TenguBox.Strict.*' -ErrorAction SilentlyContinue)
+    $strictValue = (Get-ItemProperty $markerKey -Name Strict -ErrorAction SilentlyContinue).Strict
     [ordered]@{
-        marker = Test-Path $markerKey
+        marker = $null -ne $strictValue
+        registeredPrograms = if ($null -ne $strictValue) { @(($strictValue | ConvertFrom-Json).Programs) } else { @() }
         egressProxyUrl = Get-PolicyValue
         rules = @($rules | ForEach-Object {
             $application = $_ | Get-NetFirewallApplicationFilter
@@ -69,17 +71,161 @@ function Get-StrictState {
 }
 
 function Get-OtherFirewallRules {
-    @(Get-NetFirewallRule -PolicyStore PersistentStore |
+    Get-NetFirewallRule -PolicyStore PersistentStore |
         Where-Object Name -NotLike 'TenguBox.Strict.*' | Sort-Object Name |
-        Select-Object Name, DisplayName, Enabled, Direction, Action, Profile | ConvertTo-Json -Compress)
+        Select-Object Name, DisplayName, Enabled, Direction, Action, Profile
+}
+
+function Compare-OtherFirewallRules($before, $after) {
+    Compare-Object @($before) @($after) -Property Name, DisplayName, Enabled, Direction, Action, Profile
+}
+
+function Assert-OtherFirewallRules {
+    $changes = @(Compare-OtherFirewallRules $otherRulesBefore @(Get-OtherFirewallRules))
+    if ($changes.Count -gt 0) {
+        $report.otherRuleChanges = @($changes | ForEach-Object {
+            [ordered]@{
+                name = $_.Name -replace '(?i)([a-z]:[\\/]|\\\\).*$', '<path>'
+                direction = [string]$_.Direction
+                side = $_.SideIndicator
+            }
+        })
+        throw 'Non-TenguBox persistent firewall rules changed.'
+    }
 }
 
 function Assert-Rollback($state) {
     if ($state.rules.Count -ne 0 -or $state.marker -or $null -ne $state.egressProxyUrl) {
         throw 'Strict firewall rules, marker and Claude egress policy must be absent after rollback.'
     }
-    if (((Get-OtherFirewallRules) -join '') -cne $otherRulesBefore) {
-        throw 'Non-TenguBox persistent firewall rules changed.'
+    Assert-OtherFirewallRules
+}
+
+function Assert-ProtectedPaths($state, [string[]]$paths) {
+    if (-not $state.marker -or $state.egressProxyUrl -cne $proxy -or
+        $state.rules.Count -ne $paths.Count -or
+        (Compare-Object @($paths) @($state.rules.program)) -or
+        (Compare-Object @($paths) @($state.registeredPrograms)) -or
+        ($state.rules | Where-Object {
+            $_.action -ne 'Block' -or $_.direction -ne 'Outbound' -or
+            $_.enabled -ne 'True' -or $_.profile -ne 'Any' -or
+            [string]$_.remoteAddress -ne 'Any' -or $_.protocol -ne 'Any'
+        })) {
+        throw 'Strict must register exactly the expected Claude paths and protect each with an outbound block rule.'
+    }
+    Assert-OtherFirewallRules
+}
+
+function Invoke-FirewallControl {
+    $probeExe = Join-Path $work.FullName 'firewall-probe.exe'
+    $probeScript = Join-Path $work.FullName 'firewall-probe.cjs'
+    Copy-Item -LiteralPath $node -Destination $probeExe
+    # Keep the ordinary resolver and the destination address in memory for all phases.
+    $dnsServer = & $node -p "require('node:dns').getServers().find(require('node:net').isIPv4) || ''"
+    $apiAddress = & $node -e "require('node:dns').lookup('api.anthropic.com', 4, (error, ip) => console.log(error ? error.code : ip))"
+    if (-not $dnsServer -or $apiAddress -notmatch '^\d{1,3}(\.\d{1,3}){3}$') {
+        throw 'Could not resolve the external TCP endpoint or find an IPv4 system DNS resolver.'
+    }
+
+    @'
+const net = require("node:net");
+const dgram = require("node:dgram");
+const crypto = require("node:crypto");
+const [apiAddress, dnsServer, loopbackPort] = process.argv.slice(2);
+
+function tcp(address, port) {
+  return new Promise((resolve) => {
+    const socket = net.createConnection({ host: address, port });
+    const finish = (code) => {
+      socket.destroy();
+      resolve({ connected: code === null, code });
+    };
+    socket.setTimeout(3000, () => finish("ETIMEDOUT"));
+    socket.once("error", (error) => finish(error.code));
+    socket.once("connect", () => finish(null));
+  });
+}
+
+function udpDns() {
+  return new Promise((resolve) => {
+    const socket = dgram.createSocket("udp4");
+    const id = crypto.randomInt(65536);
+    const header = Buffer.alloc(12);
+    header.writeUInt16BE(id);
+    header.writeUInt16BE(0x0100, 2);
+    header.writeUInt16BE(1, 4);
+    const labels = "api.anthropic.com".split(".").map((label) =>
+      Buffer.concat([Buffer.from([label.length]), Buffer.from(label)]),
+    );
+    const question = Buffer.concat([header, ...labels, Buffer.from([0, 0, 1, 0, 1])]);
+    let finished = false;
+    const finish = (code) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      socket.close();
+      resolve({ connected: code === null, code });
+    };
+    const timer = setTimeout(() => finish("ETIMEDOUT"), 3000);
+    socket.once("error", (error) => finish(error.code));
+    socket.on("message", (response) => {
+      if (response.length < 12 || response.readUInt16BE() !== id) return;
+      const flags = response.readUInt16BE(2);
+      if (!(flags & 0x8000)) return;
+      const rcode = flags & 0x000f;
+      if (rcode) finish(`DNS_RCODE_${rcode}`);
+      else if (flags & 0x0200) finish("DNS_TRUNCATED");
+      else finish(response.readUInt16BE(6) > 0 ? null : "DNS_NO_ANSWER");
+    });
+    socket.connect(53, dnsServer, () => {
+      socket.send(question, (error) => { if (error) finish(error.code); });
+    });
+  });
+}
+
+Promise.all([tcp(apiAddress, 443), udpDns(), tcp("127.0.0.1", Number(loopbackPort))])
+  .then(([tcpExternal, udpResolver, tcpLoopback]) => {
+    console.log(JSON.stringify({ tcpExternal, udpResolver, tcpLoopback }));
+  })
+  .catch(() => { process.exitCode = 1; });
+'@ | Set-Content -LiteralPath $probeScript
+
+    function Invoke-Probe {
+        $output = & $probeExe $probeScript $apiAddress $dnsServer $loopbackPort 2>$null
+        if ($LASTEXITCODE -ne 0) { throw "The firewall control process exited with code $LASTEXITCODE." }
+        $output | ConvertFrom-Json
+    }
+
+    $name = 'TenguBox.Acceptance.' + [guid]::NewGuid().ToString()
+    $control = $report.firewallControl = [ordered]@{}
+    $loopback = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+    $loopback.Start()
+    $loopbackPort = $loopback.LocalEndpoint.Port
+    try {
+        $control.before = Invoke-Probe
+        try {
+            New-NetFirewallRule -Name $name -DisplayName 'TenguBox acceptance temporary network control' `
+                -PolicyStore PersistentStore -Direction Outbound -Action Block -Profile Any -Enabled True `
+                -Protocol Any -Program $probeExe | Out-Null
+            $control.activeRule = @(Get-NetFirewallRule -Name "$name*" -PolicyStore ActiveStore |
+                Where-Object Name -eq $name).Count -eq 1
+            $control.blocked = Invoke-Probe
+        } finally {
+            $testRule = Get-NetFirewallRule -Name "$name*" -PolicyStore PersistentStore | Where-Object Name -eq $name
+            if ($testRule) { $testRule | Remove-NetFirewallRule }
+        }
+        $control.ruleRemoved = @(Get-NetFirewallRule -Name "$name*" -PolicyStore ActiveStore |
+            Where-Object Name -eq $name).Count -eq 0
+        $control.after = Invoke-Probe
+    } finally { $loopback.Stop() }
+
+    if (-not $control.activeRule -or -not $control.ruleRemoved -or
+        -not $control.before.tcpExternal.connected -or -not $control.before.udpResolver.connected -or
+        -not $control.before.tcpLoopback.connected -or -not $control.after.tcpExternal.connected -or
+        -not $control.after.udpResolver.connected -or -not $control.after.tcpLoopback.connected -or
+        $control.blocked.tcpExternal.connected -or $control.blocked.udpResolver.connected -or
+        -not $control.blocked.tcpLoopback.connected) {
+        throw 'The Windows Firewall control did not match the expected external and loopback connectivity.'
     }
 }
 
@@ -139,7 +285,7 @@ function Read-ProxyLog($path) {
     }
 }
 
-function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$strict, [switch]$occupiedPort) {
+function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$strict, [string]$failurePattern) {
     $profile = New-Item -ItemType Directory -Path (Join-Path $work.FullName $name)
     $profileArg = '--user-data-dir="' + (Join-Path $profile.FullName 'electron') + '"'
     $profileEnvironment = @{
@@ -190,7 +336,7 @@ function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$stric
                 connectedDirectTcp = $connected.Count; directStates = @($direct.State | Sort-Object -Unique)
                 loopbackProxyTcp = $toProxy.Count
             }
-            if ($strict -and -not $occupiedPort -and -not $row.listenerObserved) {
+            if ($strict -and -not $failurePattern -and -not $row.listenerObserved) {
                 $row.listenerObserved = [bool](Get-NetTCPConnection -OwningProcess $launch.Id -LocalAddress '127.0.0.1' `
                     -LocalPort $proxyPort -State Listen -ErrorAction SilentlyContinue)
                 if ($row.listenerObserved) { $row.canaryStatus = Invoke-Canary }
@@ -221,10 +367,10 @@ function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$stric
         Save-Report
     }
     if ($row.asarSha256 -ne $report.asarBeforeSha256) { throw "Claude ASAR changed during $name." }
-    if ($occupiedPort) {
+    if ($failurePattern) {
         if ($null -eq $row.launcherExitCode -or $row.launcherExitCode -eq 0 -or $row.clients.Count -gt 0 -or
-            -not (Select-String -LiteralPath $stderr -Pattern 'EADDRINUSE' -Quiet)) {
-            throw 'The strict launcher must exit with an error before starting Claude when the proxy port is occupied.'
+            -not (Select-String -LiteralPath $stderr -Pattern $failurePattern -Quiet)) {
+            throw "The strict launcher did not refuse to start Claude for the expected reason during $name."
         }
     } else {
         if (-not ($row.samples | Where-Object { $_.clientPids.Count -gt 0 })) { throw "No Claude process observed during $name." }
@@ -239,7 +385,7 @@ $restoreProfiles = @()
 $installed = $false
 try {
     $report.firewallBefore = Get-StrictState
-    $otherRulesBefore = (Get-OtherFirewallRules) -join ''
+    $otherRulesBefore = @(Get-OtherFirewallRules)
     $report.hostsBeforeSha256 = (Get-FileHash $hostsFile).Hash
     Assert-Rollback $report.firewallBefore
     if (Test-Path $installation) { throw 'TenguBox is already present on the runner.' }
@@ -252,6 +398,7 @@ try {
     }
     $report.profilesDuring = @(Get-NetFirewallProfile -PolicyStore ActiveStore | Select-Object Name, Enabled)
     if ($report.profilesDuring | Where-Object Enabled -NE True) { throw 'The active firewall profiles must be enabled.' }
+    Invoke-FirewallControl
 
     $msix = Join-Path $work.FullName 'Claude.msix'
     $client = Join-Path $work.FullName 'client'
@@ -260,39 +407,63 @@ try {
     [IO.Compression.ZipFile]::ExtractToDirectory($msix, $client)
     $env:TENGUBOX_DESKTOP = Join-Path $client 'app\Claude.exe'
     $asar = Join-Path $client 'app\resources\app.asar'
+    $originalExe = $env:TENGUBOX_DESKTOP
+    $originalAsar = $asar
     $report.exeSignature = Confirm-Signature $env:TENGUBOX_DESKTOP
     $report.asarBeforeSha256 = (Get-FileHash $asar).Hash
+    $otherRulesBeforeDesktop = @(Get-OtherFirewallRules)
     Observe-Desktop 'before'
+    $otherRulesBefore = @(Get-OtherFirewallRules)
+    $beforeChanges = @(Compare-OtherFirewallRules $otherRulesBeforeDesktop $otherRulesBefore)
+    $report.otherRulesAtColdStart = [ordered]@{
+        before = $otherRulesBeforeDesktop.Count
+        after = $otherRulesBefore.Count
+        added = @($beforeChanges | Where-Object SideIndicator -eq '=>').Count
+        removed = @($beforeChanges | Where-Object SideIndicator -eq '<=').Count
+    }
 
     $installed = $true
     Invoke-TenguBox install
     Invoke-TenguBox strict enable
     Invoke-TenguBox strict status
     $report.firewallEnabled = Get-StrictState
-    if (-not $report.firewallEnabled.marker -or $report.firewallEnabled.egressProxyUrl -cne $proxy -or
-        $report.firewallEnabled.rules.Count -eq 0 -or ($report.firewallEnabled.rules | Where-Object {
-            $_.program -ine $env:TENGUBOX_DESKTOP -or $_.action -ne 'Block' -or
-            $_.direction -ne 'Outbound' -or $_.enabled -ne 'True' -or $_.profile -ne 'Any' -or
-            [string]$_.remoteAddress -ne 'Any' -or $_.protocol -ne 'Any'
-        })) {
-        throw 'Strict must enable Claude-specific outbound block rules and the Claude egress proxy policy.'
-    }
-    if (((Get-OtherFirewallRules) -join '') -cne $otherRulesBefore) {
-        throw 'Enabling strict changed non-TenguBox persistent firewall rules.'
-    }
+    Assert-ProtectedPaths $report.firewallEnabled @($originalExe)
     Observe-Desktop 'explicit-strict' -command @('desktop', '--strict') -strict
     Observe-Desktop 'enabled-default' -command @('desktop') -strict
 
     $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $proxyPort)
     $listener.Start()
-    try { Observe-Desktop 'occupied-port' -command @('desktop', '--strict') -strict -occupiedPort }
+    try { Observe-Desktop 'occupied-port' -command @('desktop', '--strict') -failurePattern 'EADDRINUSE' }
     finally { $listener.Stop() }
+
+    $relocated = New-Item -ItemType Directory -Path (Join-Path $work.FullName 'client-relocated')
+    Copy-Item -LiteralPath (Join-Path $client 'app') -Destination $relocated.FullName -Recurse
+    $env:TENGUBOX_DESKTOP = Join-Path $relocated.FullName 'app\Claude.exe'
+    $relocatedExe = $env:TENGUBOX_DESKTOP
+    $asar = Join-Path $relocated.FullName 'app\resources\app.asar'
+    $report.relocatedExeSignature = Confirm-Signature $relocatedExe
+    $report.relocatedAsarBeforeSha256 = (Get-FileHash $asar).Hash
+    if ($report.relocatedAsarBeforeSha256 -cne $report.asarBeforeSha256) { throw 'The relocated Claude ASAR differs from the original.' }
+    Observe-Desktop 'unregistered-path' -command @('desktop') -failurePattern 'Strict mode has no rule for this Desktop version'
+    $report.firewallBeforeRegisteringPath = Get-StrictState
+    Assert-ProtectedPaths $report.firewallBeforeRegisteringPath @($originalExe)
+
+    Invoke-TenguBox strict enable
+    Invoke-TenguBox strict status
+    $report.firewallBothPaths = Get-StrictState
+    Assert-ProtectedPaths $report.firewallBothPaths @($originalExe, $relocatedExe)
+    Observe-Desktop 'registered-path' -command @('desktop') -strict
 
     Invoke-TenguBox strict disable
     Invoke-TenguBox strict status
     $report.firewallDisabled = Get-StrictState
     Assert-Rollback $report.firewallDisabled
     Invoke-TenguBox strict enable
+    $env:TENGUBOX_DESKTOP = $originalExe
+    $asar = $originalAsar
+    Invoke-TenguBox strict enable
+    $report.firewallBeforeUninstall = Get-StrictState
+    Assert-ProtectedPaths $report.firewallBeforeUninstall @($originalExe, $relocatedExe)
     Invoke-TenguBox uninstall
     $installed = $false
     $report.firewallUninstalled = Get-StrictState

@@ -5,7 +5,7 @@ $env:PSModulePath = "$PSHOME\Modules"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $action = $env:TENGUBOX_RULE_ACTION
 $exe = $env:TENGUBOX_RULE_EXE
-$marker = 'HKLM:\SOFTWARE\TenguBox\Strict'
+$marker = 'HKLM:\SOFTWARE\TenguBox'
 $policy = 'HKLM:\SOFTWARE\Policies\Claude'
 $proxy = 'http://127.0.0.1:17843'
 $group = 'TenguBox.Strict'
@@ -88,11 +88,23 @@ function Remove-Strict {
         $key = Get-Item -LiteralPath $policy
         if ($key.ValueCount -eq 0 -and $key.SubKeyCount -eq 0) { Remove-Item -LiteralPath $policy }
     }
-    Remove-Item -LiteralPath $marker
+    Remove-ItemProperty -LiteralPath $marker -Name Strict
+    if ($createdMarker) {
+        $key = Get-Item -LiteralPath $marker
+        if (!$key.ValueCount -and !$key.SubKeyCount) { Remove-Item -LiteralPath $marker }
+    }
+}
+function Write-Registration([string[]]$programs) {
+    $record = @{ Owner=$owner; Programs=$programs; CreatedPolicy=$createdPolicy; CreatedMarker=$createdMarker }
+    New-ItemProperty -LiteralPath $marker -Name Strict -Value ($record | ConvertTo-Json -Compress) -PropertyType String -Force | Out-Null
 }
 function Invoke-Strict {
-    if (![Environment]::Is64BitProcess) { throw 'Use x64 Windows PowerShell and Node.js.' }
-    $managed = Test-Path -LiteralPath $marker
+    if (![Environment]::Is64BitProcess) {
+        if (![Environment]::Is64BitOperatingSystem -and $action -in 'launch','uninstall') { return @{ enabled = $false } }
+        throw 'Use x64 Windows PowerShell and Node.js.'
+    }
+    $createdMarker = !(Test-Path -LiteralPath $marker)
+    $managed = !$createdMarker -and (Get-Item -LiteralPath $marker).GetValueNames() -contains 'Strict'
     if (!$managed -and $action -in 'launch','disable','uninstall') { return @{ enabled = $false } }
     if (!$managed -and $action -eq 'status') {
         $blocked = @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object {
@@ -104,7 +116,8 @@ function Invoke-Strict {
     $owner = "TenguBox v1 / $sid"
     $createdPolicy = !(Test-Path -LiteralPath $policy)
     if ($managed) {
-        $state = Get-ItemProperty -LiteralPath $marker
+        $state = (Get-Item -LiteralPath $marker).GetValue('Strict') | ConvertFrom-Json
+        $createdMarker = [bool]$state.CreatedMarker
         if ($state.Owner -ne $owner -or !$state.Programs) { throw 'Strict mode belongs to another Windows user or its registration is incomplete.' }
         $paths = @($state.Programs)
         $createdPolicy = [bool]$state.CreatedPolicy
@@ -117,6 +130,19 @@ function Invoke-Strict {
         Remove-Strict
         return @{ enabled = $false }
     }
+    if ($action -eq 'status') {
+        $issues = @()
+        try { Assert-Firewall } catch { $issues += $_.Exception.Message }
+        try { Assert-Desktop } catch { $issues += $_.Exception.Message }
+        if ($paths -notcontains $exe) { $issues += 'No matching Desktop path registered.' }
+        if ((Get-PolicyValue 'egressProxyUrl') -ne $proxy -or $null -ne (Get-PolicyValue 'egressProxyPacUrl')) {
+            $issues += 'Claude proxy policy changed.'
+        }
+        foreach ($path in $paths) {
+            try { Assert-Rule $path } catch { $issues += $_.Exception.Message }
+        }
+        return @{ enabled=$true; registeredPrograms=$paths.Count; proxy=$proxy; issues=$issues }
+    }
     Assert-Firewall
     Assert-Desktop
     if ($action -ne 'status') { Assert-DesktopClosed }
@@ -128,16 +154,11 @@ function Invoke-Strict {
         $name = Get-RuleName $exe
         $prior = Find-Rule $name 'PersistentStore'
         if ($prior -and $paths -notcontains $exe) { throw 'An unmanaged firewall rule already uses this name.' }
-        if (!$managed) {
-            if (!(Test-Path -LiteralPath 'HKLM:\SOFTWARE\TenguBox')) {
-                New-Item -Path 'HKLM:\SOFTWARE\TenguBox' | Out-Null
-            }
-            New-Item -Path $marker | Out-Null
-            New-ItemProperty -LiteralPath $marker -Name Owner -Value $owner -PropertyType String | Out-Null
-            New-ItemProperty -LiteralPath $marker -Name CreatedPolicy -Value ([int]$createdPolicy) -PropertyType DWord | Out-Null
-        }
+        $previous = $paths
         $paths = @(($paths + $exe) | Select-Object -Unique)
-        New-ItemProperty -LiteralPath $marker -Name Programs -Value ([string[]]$paths) -PropertyType MultiString -Force | Out-Null
+        if (!$managed -and $createdMarker) { New-Item -Path $marker | Out-Null }
+        # A single registry value journals every path before touching its firewall rule.
+        Write-Registration $paths
         try {
             if (!$prior) {
                 New-NetFirewallRule -PolicyStore PersistentStore -Name $name -DisplayName 'TenguBox - Claude Desktop direct egress' -Group $group -Description $owner -Direction Outbound -Action Block -Program $exe -Profile Any -Enabled True -Protocol Any | Out-Null
@@ -150,7 +171,7 @@ function Invoke-Strict {
             }
         } catch {
             if (!$managed) { Remove-Strict }
-            elseif (!$prior) { Remove-OwnedRule $exe }
+            elseif (!$prior) { Remove-OwnedRule $exe; Write-Registration $previous }
             throw
         }
     } else {
@@ -159,9 +180,19 @@ function Invoke-Strict {
     }
     return @{ enabled = $true; registeredPrograms = $paths.Count; proxy = $proxy; rule = (Get-RuleName $exe) }
 }
+# Keep the registration stable through launch. The launcher closes stdin after spawn.
+$mutex = [Threading.Mutex]::new($false, 'Global\TenguBox.Strict.v1')
+$locked = $false
 try {
-    Invoke-Strict | ConvertTo-Json -Compress
+    try { $locked = $mutex.WaitOne(15000) } catch [Threading.AbandonedMutexException] { $locked = $true }
+    if (!$locked) { throw 'Another TenguBox operation is still in progress.' }
+    $result = Invoke-Strict
+    [Console]::WriteLine(($result | ConvertTo-Json -Compress))
+    if ($action -in 'launch','require') { [void][Console]::ReadLine() }
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
     exit 1
+} finally {
+    if ($locked) { $mutex.ReleaseMutex() }
+    $mutex.Dispose()
 }

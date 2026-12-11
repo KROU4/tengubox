@@ -108,77 +108,90 @@ function record(info, dir = root) {
   return state;
 }
 async function desktop(args, file) {
-  const { launchPolicy, port } = require("../netguard/strict.cjs");
+  const { withLaunchPolicy, port } = require("../netguard/strict.cjs");
   if (args.includes("--strict") && process.platform !== "win32")
     throw Error("Strict mode is available on Windows only.");
   const target = findDesktop();
-  const launch = launchPolicy(args, target.exe);
   const info = await inspect(target);
-  for (const p of info.patches) if (p.reason) console.error(p.id, "не применён:", p.reason);
-  const env = environment(file);
-  for (const rule of rules)
-    for (const key of Object.keys(rule.replace)) {
-      if (process.env[key] === undefined) delete env[key];
-      else env[key] = process.env[key];
+  return withLaunchPolicy(args, target.exe, async (launch, checkLock) => {
+    for (const p of info.patches) if (p.reason) console.error(p.id, "не применён:", p.reason);
+    const env = environment(file);
+    for (const rule of rules)
+      for (const key of Object.keys(rule.replace)) {
+        if (process.env[key] === undefined) delete env[key];
+        else env[key] = process.env[key];
+      }
+    Object.assign(env, info.env);
+    const { listen, proxyMode, configure } = require("../netguard/desktop-proxy.cjs");
+    const mode = launch.strict ? "auto" : proxyMode(env);
+    let tunnels = 0;
+    let denied = 0;
+    const guard =
+      mode === "auto"
+        ? await listen(launch.strict ? port : 0, (event) => {
+            if (event.action === "tunnel") tunnels++;
+            if (event.action === "denied") denied++;
+            if (process.env.TENGUBOX_PROXY_LOG === "1") console.log(JSON.stringify(event));
+          })
+        : null;
+    const address = guard?.address ?? (["off", "inherited"].includes(mode) ? null : mode);
+    if (mode === "inherited") {
+      console.error("Desktop keeps the existing proxy. TenguBox proxy filtering is inactive.");
     }
-  Object.assign(env, info.env);
-  const { listen, proxyMode, configure } = require("../netguard/desktop-proxy.cjs");
-  const mode = launch.strict ? "auto" : proxyMode(env);
-  let tunnels = 0;
-  let denied = 0;
-  const guard =
-    mode === "auto"
-      ? await listen(launch.strict ? port : 0, (event) => {
-          if (event.action === "tunnel") tunnels++;
-          if (event.action === "denied") denied++;
-          if (process.env.TENGUBOX_PROXY_LOG === "1") console.log(JSON.stringify(event));
-        })
-      : null;
-  const address = guard?.address ?? (["off", "inherited"].includes(mode) ? null : mode);
-  if (mode === "inherited") {
-    console.error("Desktop keeps the existing proxy. TenguBox proxy filtering is inactive.");
-  }
-  if (launch.strict) {
-    console.error(
-      `Strict Desktop: local proxy ${address}. Direct access restricted for the registered executable.`,
-    );
-  } else if (address) {
-    console.error(
-      "Desktop can connect directly despite HTTPS_PROXY. The proxy may block resources and updates.",
-    );
-  }
-  const child = spawn(target.exe, launch.args, {
-    env: address ? configure(env, address) : env,
-    detached: !guard,
-    stdio: "ignore",
-    windowsHide: false,
-  });
-  await new Promise((ok, fail) => {
-    child.once("error", (e) => {
+    if (launch.strict) {
+      console.error(
+        `Strict Desktop: local proxy ${address}. Direct access restricted for the registered executable.`,
+      );
+    } else if (address) {
+      console.error(
+        "Desktop can connect directly despite HTTPS_PROXY. The proxy may block resources and updates.",
+      );
+    }
+    try {
+      checkLock?.();
+    } catch (error) {
       guard?.close();
-      fail(e);
+      throw error;
+    }
+    const child = spawn(target.exe, launch.args, {
+      env: address ? configure(env, address) : env,
+      detached: !guard,
+      stdio: "ignore",
+      windowsHide: false,
     });
-    child.once("spawn", ok);
+    await new Promise((ok, fail) => {
+      child.once("error", (e) => {
+        guard?.close();
+        fail(e);
+      });
+      child.once("spawn", ok);
+    });
+    if (guard) {
+      const timer = launch.strict
+        ? setTimeout(() => {
+            if (!tunnels)
+              console.error(
+                "No successful proxy tunnel after 20s. Desktop may be offline. Check tengubox strict status.",
+              );
+          }, 20000)
+        : undefined;
+      child.once("exit", () => {
+        clearTimeout(timer);
+        guard.close();
+        if (launch.strict)
+          console.error(
+            `Strict proxy: ${tunnels} tunnels opened, ${denied} denied. Counts include local test clients.`,
+          );
+      });
+    } else child.unref();
+    record(info);
+    console.log(
+      basename(target.exe),
+      info.version,
+      "pid",
+      child.pid,
+      "launched. Archive unchanged.",
+    );
   });
-  if (guard) {
-    const timer = launch.strict
-      ? setTimeout(() => {
-          if (!tunnels)
-            console.error(
-              "No successful proxy tunnel after 20s. Desktop may be offline. Check tengubox strict status.",
-            );
-        }, 20000)
-      : undefined;
-    child.once("exit", () => {
-      clearTimeout(timer);
-      guard.close();
-      if (launch.strict)
-        console.error(
-          `Strict proxy: ${tunnels} tunnels opened, ${denied} denied. Counts include local test clients.`,
-        );
-    });
-  } else child.unref();
-  record(info);
-  console.log(basename(target.exe), info.version, "pid", child.pid, "launched. Archive unchanged.");
 }
 module.exports = { inspect, plan, record, desktop, asarVersion, applicable, findDesktop };

@@ -1,4 +1,4 @@
-const { spawnSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const { join } = require("node:path");
 
 const port = 17843;
@@ -12,14 +12,20 @@ function inspectPolicy(action, exe = "") {
   if (!["launch", "require", "status", "enable", "disable", "uninstall"].includes(action)) {
     throw Error("Unknown strict action.");
   }
+  const result = spawnSync(...invocation(action, exe));
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw Error(result.stderr.trim() || "Cannot verify strict mode.");
+  return parsePolicy(result.stdout);
+}
+function invocation(action, exe) {
   const shell = join(
     process.env.SystemRoot,
-    "System32",
+    process.arch === "ia32" && process.env.PROCESSOR_ARCHITEW6432 ? "Sysnative" : "System32",
     "WindowsPowerShell",
     "v1.0",
     "powershell.exe",
   );
-  const result = spawnSync(
+  return [
     shell,
     ["-NoProfile", "-NonInteractive", "-Command", require("./strict.ps1")],
     {
@@ -28,16 +34,53 @@ function inspectPolicy(action, exe = "") {
       timeout: 60000,
       env: { ...process.env, TENGUBOX_RULE_ACTION: action, TENGUBOX_RULE_EXE: exe },
     },
-  );
-  if (result.error) throw result.error;
-  if (result.status !== 0) throw Error(result.stderr.trim() || "Cannot verify strict mode.");
-  const policy = JSON.parse(result.stdout);
+  ];
+}
+function parsePolicy(data) {
+  const policy = JSON.parse(data);
   if (typeof policy?.enabled !== "boolean" || (policy.enabled && policy.proxy !== address)) {
     throw Error("Unrecognized strict policy response.");
   }
   return policy;
 }
 
+async function withLaunchPolicy(args, exe, start) {
+  if (process.platform !== "win32") return start(launchPolicy(args, exe));
+  const child = spawn(...invocation(args.includes("--strict") ? "require" : "launch", exe));
+  let errors = "";
+  child.stderr.setEncoding("utf8").on("data", (chunk) => {
+    errors += chunk;
+  });
+  child.stdin.on("error", () => {});
+  try {
+    const data = await new Promise((resolve, reject) => {
+      let output = "";
+      child.on("error", reject);
+      child.once("close", () =>
+        reject(Error(errors.trim() || "Windows policy check exited early.")),
+      );
+      child.stdout.setEncoding("utf8").on("data", (chunk) => {
+        output += chunk;
+        if (output.includes("\n")) resolve(output);
+      });
+    });
+    const check = () => {
+      if (
+        child.exitCode !== null ||
+        child.signalCode !== null ||
+        child.killed ||
+        child.stdin.destroyed
+      )
+        throw Error("Windows launch lock was lost.");
+    };
+    return await start(
+      launchPolicy(args, exe, () => parsePolicy(data)),
+      check,
+    );
+  } finally {
+    child.stdin.end();
+  }
+}
 function launchPolicy(args, exe, inspect = inspectPolicy) {
   const explicit = args.includes("--strict");
   const policy = inspect(explicit ? "require" : "launch", exe);
@@ -53,16 +96,24 @@ function strict(args) {
   if (args.length > 1 || !["enable", "status", "disable"].includes(action)) {
     throw Error("Use tengubox strict enable | status | disable");
   }
-  const exe =
-    action === "disable" || process.platform !== "win32"
-      ? ""
-      : require("../desktop/index.cjs").findDesktop().exe;
+  let exe = "";
+  if (action !== "disable" && process.platform === "win32") {
+    try {
+      exe = require("../desktop/index.cjs").findDesktop().exe;
+    } catch (error) {
+      if (action !== "status") throw error;
+    }
+  }
   const state = inspectPolicy(action, exe);
   console.log(JSON.stringify(state));
+  if (state.issues?.length) {
+    process.exitCode = 2;
+    return;
+  }
   if (state.enabled) {
     console.error(
       "Machine-wide Claude policy active. Start with tengubox desktop. Network use still requires observation.",
     );
   }
 }
-module.exports = { strict, inspectPolicy, launchPolicy, port, address };
+module.exports = { strict, withLaunchPolicy, inspectPolicy, launchPolicy, port, address };
