@@ -1,0 +1,43 @@
+{
+  "version": "18.57950.2",
+  "zipSha256": "124a5925238f007e130eee7e96cf2ce2cc56eedf8b7cf9742ed2034365784d80",
+  "beforeInstall": {
+    "asar": null,
+    "state": null
+  },
+  "afterInstall": {
+    "asar": "3629221b3ab1222663af9f4034dd77b29d1669ce842365ae764033ba856bec5f",
+    "state": null
+  },
+  "afterLaunch": {
+    "asar": "3629221b3ab1222663af9f4034dd77b29d1669ce842365ae764033ba856bec5f",
+    "state": "417a13b8c2bc96e7ee60374f89268b5c299469539b1f289e69274402501e0990"
+  },
+  "observed": {
+    "finishedLaunching": true,
+    "visibleWindows": 1,
+    "bundle": "com.anthropic.claudefordesktop",
+    "optOutsSetInProcess": [
+      "DISABLE_TELEMETRY",
+      "DISABLE_ERROR_REPORTING",
+      "DISABLE_FEEDBACK_COMMAND",
+      "DISABLE_GROWTHBOOK",
+      "CLAUDE_CODE_DISABLE_FEATURE_FLAGS"
+    ],
+    "localProxyCanaryStatus": 204
+  },
+  "previousVersion": null,
+  "started": "2026-12-11T21:50:20.102Z",
+  "recordedAsar": "3629221b3ab1222663af9f4034dd77b29d1669ce842365ae764033ba856bec5f",
+  "recordedVersion": "18.57950.2",
+  "patches": [
+    {
+      "id": "desktop-code-opt-out",
+      "status": "applied to launch environment"
+    },
+    {
+      "id": "desktop-code-flags",
+      "status": "applied to launch environment"
+    }
+  ]
+}
