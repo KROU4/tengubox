@@ -1,0 +1,27 @@
+[
+  {
+    "id": "desktop-code-opt-out",
+    "appliesTo": ">=1.0.0 <7.0.0",
+    "file": "app.asar",
+    "find": "DISABLE_TELEMETRY",
+    "replace": {
+      "DISABLE_TELEMETRY": "1",
+      "DISABLE_ERROR_REPORTING": "1",
+      "DISABLE_FEEDBACK_COMMAND": "1"
+    },
+    "target": "process.env",
+    "evidence": "docs/TELEMETRY-MAP.md#desktop"
+  },
+  {
+    "id": "desktop-code-flags",
+    "appliesTo": ">=1.0.0 <7.0.0",
+    "file": "app.asar",
+    "find": "DISABLE_GROWTHBOOK",
+    "replace": {
+      "DISABLE_GROWTHBOOK": "1",
+      "CLAUDE_CODE_DISABLE_FEATURE_FLAGS": "1"
+    },
+    "target": "process.env",
+    "evidence": "docs/TELEMETRY-MAP.md#desktop"
+  }
+]

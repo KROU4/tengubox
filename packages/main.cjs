@@ -15,13 +15,15 @@ async function run(command, args) {
       return require("./netguard/sink.cjs").sink(args[0]);
     case "clean":
       return require("./core/clean.cjs").clean(args);
+    case "desktop":
+      return require("./desktop/index.cjs").desktop(args, __filename);
     case "doctor":
-      return console.log(JSON.stringify({ version, profile }, null, 2));
+      return require("./core/doctor.cjs").doctor(version, profile);
     default:
       if (command && !["help", "--help", "-h"].includes(command))
         throw Error("Unknown command. Run tengubox --help");
       console.log(
-        `TenguBox ${version} | claude [args...] | doctor | verify [--online] | hosts add/remove | sink [port] | clean [--apply]`,
+        `TenguBox ${version} | claude [args...] | desktop [args...] | doctor | verify [--online] | hosts add/remove | sink [port] | clean [--apply]`,
       );
   }
 }
