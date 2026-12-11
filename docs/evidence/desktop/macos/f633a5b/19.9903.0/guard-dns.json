@@ -1,0 +1,10 @@
+{
+  "claude.ai": 6,
+  "assets-proxy.anthropic.com": 1,
+  "js.hcaptcha.com": 1,
+  "s-cdn.anthropic.com": 1,
+  "*.w.hcaptcha.com": 3,
+  "newassets.hcaptcha.com": 1,
+  "api.hcaptcha.com": 1,
+  "api.anthropic.com": 3
+}

@@ -1,0 +1,9 @@
+{
+  "assets-proxy.anthropic.com": 1,
+  "claude.ai": 1,
+  "js.hcaptcha.com": 1,
+  "s-cdn.anthropic.com": 1,
+  "*.w.hcaptcha.com": 3,
+  "newassets.hcaptcha.com": 1,
+  "api.hcaptcha.com": 1
+}
