@@ -1,0 +1,11 @@
+2026-12-11T21:07:58.6000681Z o1158394.ingest.us.sentry.io blocked
+2026-12-11T21:07:58.6009427Z api.segment.io blocked
+2026-12-11T21:07:58.6011283Z api.statsig.com blocked
+2026-12-11T21:07:58.6013447Z statsig.anthropic.com blocked
+2026-12-11T21:07:58.6017572Z http-intake.logs.us5.datadoghq.com blocked
+2026-12-11T21:07:58.6018070Z browser-intake-datadoghq.com blocked
+2026-12-11T21:07:58.6020920Z browser-intake-ap1-datadoghq.com blocked
+2026-12-11T21:07:58.6022563Z browser-intake-ap2-datadoghq.com blocked
+2026-12-11T21:07:58.6025547Z browser-intake-us3-datadoghq.com blocked
+2026-12-11T21:07:58.6030492Z browser-intake-us5-datadoghq.com blocked
+2026-12-11T21:07:58.6464459Z hosts restored byte for byte

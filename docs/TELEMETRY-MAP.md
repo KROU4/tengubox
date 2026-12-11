@@ -27,3 +27,9 @@
 На машине обнаружены projects, cache, debug, shell-snapshots, telemetry. Для projects учитываются только *.jsonl (включая вложенные сессии). Также предусмотрены statsig, todos, logs. Ротация по mtime выполняется отдельно, с предварительным просмотром. Удаление истории влияет на возобновление диалогов.
 
 Справка Anthropic о [сборе данных](https://code.claude.com/docs/en/data-usage), [флагах и версиях](https://code.claude.com/docs/en/env-vars) и [настройках](https://code.claude.com/docs/en/settings).
+
+## Desktop
+
+Повторная проверка от 12 декабря 2026. Прямая [поставка MSIX x64](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows) дала 19.9903.1. REA inspect_electron_fuses подтвердил прежние ограничения NODE_OPTIONS и ASAR. SHA-256 EXE `f5d7f55db6b26fa086fda07df2f263fc0a941b1b2aa93f4bbaa687f6c6aa9eb2`. REA analyze_javascript_application с выборкой package.json, SHA-256 ASAR `85c7ed7770a4ccd6fe24ce6f4daffc78106717f267ad9fd986f5862fa4162201`. В архиве встречаются DISABLE_TELEMETRY (1154173), DISABLE_ERROR_REPORTING (1155883), DISABLE_GROWTHBOOK (1382852), CLAUDE_CODE_DISABLE_FEATURE_FLAGS (1371055), datadoghq.com (9666056), ingest.us.sentry.io (40261265), /v1/logs (17774504).
+
+После штатного обновления CLI до 2.1.346 REA inspect_pe_resources подтвердил PE32+ 309195424 байта, SHA-256 `04bb534359956e47bd24441143fa86687b55054b6fc4ed7951ae7428589a655a`. Дополнительный поиск по байтам обнаружил DISABLE_TELEMETRY (106313216), DISABLE_ERROR_REPORTING (106313539), CLAUDE_CODE_DISABLE_FEATURE_FLAGS (106270500), /v1/logs (106835073). В обоих новых файлах api.statsig.com и api.segment.io буквально не найдены. Результаты реальных запусков и границы доказательства приведены в [журнале](evidence/README.md).
