@@ -22,3 +22,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: node dist/tengubox.cjs --version
+      - name: Check system resolver and exact rollback inside a disposable container
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: docker run --rm --network none --cap-drop ALL -e TENGUBOX_ISOLATED=1 -v "$PWD:/src:ro" -w /src node:24-bookworm-slim sh scripts/isolated-hosts.sh
