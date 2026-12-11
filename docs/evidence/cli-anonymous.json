@@ -1,0 +1,50 @@
+[
+  {
+    "version": "2.1.328 (Claude Code)",
+    "wrapped": false,
+    "before": {
+      "loggedIn": false,
+      "authMethod": "none",
+      "apiProvider": "firstParty"
+    },
+    "after": {
+      "loggedIn": false,
+      "authMethod": "none",
+      "apiProvider": "firstParty"
+    },
+    "exit": 1,
+    "authError": true,
+    "events": [
+      {
+        "host": "api.anthropic.com",
+        "method": "CONNECT",
+        "action": "tunnel",
+        "ts": "2026-12-11T21:49:09.386Z"
+      },
+      {
+        "host": "api.anthropic.com",
+        "method": "CONNECT",
+        "action": "closed",
+        "bytes": 216189,
+        "ts": "2026-12-11T21:49:09.832Z"
+      }
+    ]
+  },
+  {
+    "version": "2.1.328 (Claude Code)",
+    "wrapped": true,
+    "before": {
+      "loggedIn": false,
+      "authMethod": "none",
+      "apiProvider": "firstParty"
+    },
+    "after": {
+      "loggedIn": false,
+      "authMethod": "none",
+      "apiProvider": "firstParty"
+    },
+    "exit": 1,
+    "authError": true,
+    "events": []
+  }
+]
