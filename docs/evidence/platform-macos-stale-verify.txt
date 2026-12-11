@@ -1,0 +1,23 @@
+2026-12-11T22:17:14.4488280Z ┌─────────┬───────────────────────────────────────┬───────────┬───────────┐
+2026-12-11T22:17:14.4497430Z │ (index) │ target                                │ node      │ system    │
+2026-12-11T22:17:14.4542930Z ├─────────┼───────────────────────────────────────┼───────────┼───────────┤
+2026-12-11T22:17:14.4551760Z │ 0       │ 'o1158394.ingest.us.sentry.io/'       │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4555730Z │ 1       │ 'api.segment.io/'                     │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4559890Z │ 2       │ 'api.statsig.com/'                    │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4561680Z │ 3       │ 'statsig.anthropic.com/'              │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4567190Z │ 4       │ 'http-intake.logs.us5.datadoghq.com/' │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4571480Z │ 5       │ 'browser-intake-datadoghq.com/'       │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4573620Z │ 6       │ 'browser-intake-ap1-datadoghq.com/'   │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4575020Z │ 7       │ 'browser-intake-ap2-datadoghq.com/'   │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4576560Z │ 8       │ 'browser-intake-us3-datadoghq.com/'   │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4577870Z │ 9       │ 'browser-intake-us5-datadoghq.com/'   │ 'blocked' │ 'blocked' │
+2026-12-11T22:17:14.4579190Z │ 10      │ 'collector.invalid/v1/metrics'        │ 'blocked' │ 'unclear' │
+2026-12-11T22:17:14.4580560Z │ 11      │ 'collector.invalid/v1/traces'         │ 'blocked' │ 'unclear' │
+2026-12-11T22:17:14.4581880Z │ 12      │ 'collector.invalid/v1/logs'           │ 'blocked' │ 'unclear' │
+2026-12-11T22:17:14.4583120Z │ 13      │ 'api.anthropic.com/'                  │ 'allowed' │ 'allowed' │
+2026-12-11T22:17:14.4584300Z │ 14      │ 'claude.ai/'                          │ 'allowed' │ 'allowed' │
+2026-12-11T22:17:14.4585660Z │ 15      │ 'console.anthropic.com/'              │ 'allowed' │ 'allowed' │
+2026-12-11T22:17:14.4586960Z │ 16      │ 'api.github.com/'                     │ 'allowed' │ 'allowed' │
+2026-12-11T22:17:14.4588330Z │ 17      │ 'storage.googleapis.com/'             │ 'allowed' │ 'allowed' │
+2026-12-11T22:17:14.4589690Z └─────────┴───────────────────────────────────────┴───────────┴───────────┘
+2026-12-11T22:17:14.4618260Z node = loopback replay with preload. system = DNS for intake, TLS for working hosts (--online). Native app traffic: unclear.
