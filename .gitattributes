@@ -2,3 +2,5 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 *.png binary
+*.webp binary
+docs/evidence/desktop/macos/**/*-lengths.txt linguist-generated=true

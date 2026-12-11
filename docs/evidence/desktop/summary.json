@@ -1,0 +1,385 @@
+{
+  "macos": {
+    "7b4ad0d": {
+      "19.9903.0": {
+        "direct": {
+          "idleSeconds": 15.02,
+          "dnsQuestions": {
+            "claude.ai": 1,
+            "assets-proxy.anthropic.com": 1,
+            "s-cdn.anthropic.com": 1,
+            "js.hcaptcha.com": 1,
+            "*.w.hcaptcha.com": 3,
+            "newassets.hcaptcha.com": 1,
+            "api.hcaptcha.com": 1
+          },
+          "startup": {
+            "104.18.12.205:443/tcp": {
+              "lines": 21,
+              "bytes": 4945
+            },
+            "104.18.13.205:443/tcp": {
+              "lines": 11,
+              "bytes": 2485
+            },
+            "104.19.230.21:443/udp": {
+              "lines": 193,
+              "bytes": 15515
+            },
+            "160.79.104.10:443/tcp": {
+              "lines": 16,
+              "bytes": 3727
+            },
+            "160.79.104.10:443/udp": {
+              "lines": 1079,
+              "bytes": 217078
+            },
+            "34.54.194.141:443/tcp": {
+              "lines": 21,
+              "bytes": 2380
+            },
+            "34.54.194.141:443/udp": {
+              "lines": 8,
+              "bytes": 4153
+            },
+            "resolver:53/udp": {
+              "lines": 18,
+              "bytes": 700
+            }
+          },
+          "idle": {},
+          "shutdown": {
+            "104.18.12.205:443/tcp": {
+              "lines": 4,
+              "bytes": 0
+            },
+            "104.18.13.205:443/tcp": {
+              "lines": 2,
+              "bytes": 0
+            },
+            "104.19.230.21:443/udp": {
+              "lines": 1,
+              "bytes": 63
+            },
+            "160.79.104.10:443/tcp": {
+              "lines": 4,
+              "bytes": 0
+            },
+            "160.79.104.10:443/udp": {
+              "lines": 12,
+              "bytes": 8274
+            },
+            "34.54.194.141:443/tcp": {
+              "lines": 2,
+              "bytes": 0
+            },
+            "34.54.194.141:443/udp": {
+              "lines": 1,
+              "bytes": 50
+            }
+          }
+        },
+        "guard": {
+          "idleSeconds": 1800.11,
+          "dnsQuestions": {
+            "assets-proxy.anthropic.com": 1,
+            "claude.ai": 4,
+            "js.hcaptcha.com": 1,
+            "s-cdn.anthropic.com": 1,
+            "*.w.hcaptcha.com": 3,
+            "newassets.hcaptcha.com": 1,
+            "api.hcaptcha.com": 1,
+            "api.anthropic.com": 3
+          },
+          "startup": {
+            "104.18.13.205:443/tcp": {
+              "lines": 30,
+              "bytes": 7398
+            },
+            "104.19.230.21:443/udp": {
+              "lines": 196,
+              "bytes": 15611
+            },
+            "160.79.104.10:443/tcp": {
+              "lines": 8,
+              "bytes": 1808
+            },
+            "160.79.104.10:443/udp": {
+              "lines": 2175,
+              "bytes": 541713
+            },
+            "34.54.194.141:443/tcp": {
+              "lines": 21,
+              "bytes": 2380
+            },
+            "34.54.194.141:443/udp": {
+              "lines": 8,
+              "bytes": 4150
+            },
+            "resolver:53/udp": {
+              "lines": 18,
+              "bytes": 700
+            }
+          },
+          "idle": {
+            "104.18.13.205:443/tcp": {
+              "lines": 33,
+              "bytes": 0
+            },
+            "160.79.104.10:443/tcp": {
+              "lines": 70,
+              "bytes": 7320
+            },
+            "160.79.104.10:443/udp": {
+              "lines": 90,
+              "bytes": 63817
+            },
+            "34.54.194.141:443/tcp": {
+              "lines": 16,
+              "bytes": 0
+            },
+            "35.190.46.17:443/tcp": {
+              "lines": 318,
+              "bytes": 2347
+            },
+            "35.190.46.17:443/udp": {
+              "lines": 2027,
+              "bytes": 81456
+            },
+            "resolver:53/udp": {
+              "lines": 13,
+              "bytes": 409
+            }
+          },
+          "shutdown": {
+            "160.79.104.10:443/udp": {
+              "lines": 1,
+              "bytes": 64
+            }
+          }
+        }
+      },
+      "19.9903.1": {
+        "direct": {
+          "idleSeconds": 15.06,
+          "dnsQuestions": {
+            "claude.ai": 1,
+            "assets-proxy.anthropic.com": 1,
+            "js.hcaptcha.com": 1,
+            "s-cdn.anthropic.com": 1,
+            "*.w.hcaptcha.com": 3,
+            "newassets.hcaptcha.com": 1,
+            "api.hcaptcha.com": 1
+          },
+          "startup": {
+            "104.18.13.205:443/tcp": {
+              "lines": 10,
+              "bytes": 2492
+            },
+            "104.19.230.21:443/udp": {
+              "lines": 122,
+              "bytes": 10246
+            },
+            "160.79.104.10:443/tcp": {
+              "lines": 21,
+              "bytes": 4135
+            },
+            "160.79.104.10:443/udp": {
+              "lines": 1714,
+              "bytes": 386946
+            },
+            "34.54.194.141:443/tcp": {
+              "lines": 19,
+              "bytes": 2412
+            },
+            "34.54.194.141:443/udp": {
+              "lines": 9,
+              "bytes": 4181
+            },
+            "resolver:53/udp": {
+              "lines": 12,
+              "bytes": 452
+            }
+          },
+          "idle": {
+            "104.18.12.205:443/tcp": {
+              "lines": 20,
+              "bytes": 5002
+            },
+            "104.19.230.21:443/udp": {
+              "lines": 76,
+              "bytes": 5543
+            },
+            "160.79.104.10:443/udp": {
+              "lines": 513,
+              "bytes": 157783
+            },
+            "resolver:53/udp": {
+              "lines": 6,
+              "bytes": 248
+            }
+          },
+          "shutdown": {
+            "104.18.12.205:443/tcp": {
+              "lines": 4,
+              "bytes": 0
+            },
+            "104.18.13.205:443/tcp": {
+              "lines": 2,
+              "bytes": 0
+            },
+            "104.19.230.21:443/udp": {
+              "lines": 1,
+              "bytes": 64
+            },
+            "160.79.104.10:443/tcp": {
+              "lines": 4,
+              "bytes": 0
+            },
+            "160.79.104.10:443/udp": {
+              "lines": 4,
+              "bytes": 250
+            },
+            "34.54.194.141:443/tcp": {
+              "lines": 2,
+              "bytes": 0
+            },
+            "34.54.194.141:443/udp": {
+              "lines": 1,
+              "bytes": 50
+            }
+          }
+        },
+        "guard": {
+          "idleSeconds": 1800.14,
+          "dnsQuestions": {
+            "assets-proxy.anthropic.com": 1,
+            "claude.ai": 6,
+            "js.hcaptcha.com": 1,
+            "s-cdn.anthropic.com": 1,
+            "*.w.hcaptcha.com": 3,
+            "newassets.hcaptcha.com": 1,
+            "api.hcaptcha.com": 1,
+            "api.anthropic.com": 1
+          },
+          "startup": {
+            "104.18.12.205:443/tcp": {
+              "lines": 21,
+              "bytes": 4881
+            },
+            "104.18.13.205:443/tcp": {
+              "lines": 10,
+              "bytes": 2485
+            },
+            "104.19.230.21:443/udp": {
+              "lines": 193,
+              "bytes": 15459
+            },
+            "160.79.104.10:443/tcp": {
+              "lines": 16,
+              "bytes": 3759
+            },
+            "160.79.104.10:443/udp": {
+              "lines": 2296,
+              "bytes": 546458
+            },
+            "34.54.194.141:443/tcp": {
+              "lines": 20,
+              "bytes": 2348
+            },
+            "34.54.194.141:443/udp": {
+              "lines": 9,
+              "bytes": 4185
+            },
+            "resolver:53/udp": {
+              "lines": 18,
+              "bytes": 700
+            }
+          },
+          "idle": {
+            "104.18.12.205:443/tcp": {
+              "lines": 22,
+              "bytes": 0
+            },
+            "104.18.13.205:443/tcp": {
+              "lines": 11,
+              "bytes": 0
+            },
+            "160.79.104.10:443/tcp": {
+              "lines": 34,
+              "bytes": 1999
+            },
+            "160.79.104.10:443/udp": {
+              "lines": 94,
+              "bytes": 65748
+            },
+            "34.54.194.141:443/tcp": {
+              "lines": 16,
+              "bytes": 0
+            },
+            "resolver:53/udp": {
+              "lines": 12,
+              "bytes": 340
+            }
+          },
+          "shutdown": {
+            "160.79.104.10:443/udp": {
+              "lines": 16,
+              "bytes": 8939
+            }
+          }
+        }
+      }
+    }
+  },
+  "windows": {
+    "new-base": {
+      "elapsed": 90.03,
+      "observations": 37,
+      "observedSockets": 29,
+      "established": {
+        "[104.18.12.205]:443": 6,
+        "[104.19.229.21]:443": 1,
+        "[160.79.104.10]:443": 7,
+        "[34.54.194.141]:443": 1
+      }
+    },
+    "new-guard": {
+      "elapsed": 1830.3,
+      "observations": 48,
+      "observedSockets": 29,
+      "established": {
+        "[104.18.12.205]:443": 2,
+        "[104.18.13.205]:443": 4,
+        "[104.19.230.21]:443": 1,
+        "[160.79.104.10]:443": 7,
+        "[34.54.194.141]:443": 1
+      }
+    },
+    "old-base": {
+      "elapsed": 90.05,
+      "observations": 42,
+      "observedSockets": 28,
+      "established": {
+        "[104.18.12.205]:443": 4,
+        "[104.18.13.205]:443": 2,
+        "[104.19.229.21]:443": 1,
+        "[160.79.104.10]:443": 7,
+        "[34.54.194.141]:443": 1
+      }
+    },
+    "old-guard": {
+      "elapsed": 1830.2,
+      "observations": 51,
+      "observedSockets": 37,
+      "established": {
+        "[104.18.12.205]:443": 4,
+        "[104.18.13.205]:443": 2,
+        "[104.19.230.21]:443": 1,
+        "[160.79.104.10]:443": 9,
+        "[34.54.194.141]:443": 1,
+        "[35.190.46.17]:443": 2
+      }
+    }
+  }
+}
