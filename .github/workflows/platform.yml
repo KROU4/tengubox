@@ -1,0 +1,32 @@
+name: Hosts acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [acceptance/v0.2.0, main]
+    paths:
+      - .github/workflows/platform.yml
+      - scripts/platform-*
+      - packages/netguard/hosts.cjs
+      - packages/core/install.cjs
+permissions:
+  contents: read
+jobs:
+  hosts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Observe two complete system hosts cycles on a disposable VM
+        run: node scripts/platform-hosts.cjs
