@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 20
     env:
-      TENGUBOX_DESKTOP_PROXY: 'off'
+      TENGUBOX_PROXY_LOG: '1'
     steps:
       - uses: actions/checkout@v4
         with:

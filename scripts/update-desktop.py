@@ -1,6 +1,7 @@
 """Reproduce two signed Claude.app replacements on a clean macOS hosted runner."""
 
 import hashlib
+import http.client
 import json
 import os
 import plistlib
@@ -103,6 +104,16 @@ def observe(pid):
     observed["optOutsSetInProcess"] = [
         key for key in KEYS if f"{key}=1" in process.split()
     ]
+    endpoint = re.search(r"(?:^| )HTTPS_PROXY=http://127\.0\.0\.1:(\d+)\b", process)
+    if endpoint:
+        # A separate, labelled canary checks the live listener associated with
+        # this launch. It is not counted as Desktop-originated traffic.
+        proxy = http.client.HTTPConnection("127.0.0.1", int(endpoint[1]), timeout=5)
+        try:
+            proxy.request("POST", "http://canary.invalid/upgrade", body=b"probe")
+            observed["localProxyCanaryStatus"] = proxy.getresponse().status
+        finally:
+            proxy.close()
     return observed
 
 
@@ -136,7 +147,10 @@ def run():
         assert after["asar"] and before["asar"] != after["asar"]
         if index == 0:
             command("node", "dist/tengubox.cjs", "install")
-        log = command(LAUNCHER, "desktop")
+        launcher = subprocess.Popen(
+            [LAUNCHER, "desktop"], stdout=subprocess.PIPE, text=True
+        )
+        log = launcher.stdout.readline().strip()
         print(log, flush=True)
         pid = int(re.search(r"pid (\d+)", log).group(1))
         try:
@@ -162,6 +176,7 @@ def run():
             assert process["finishedLaunching"] and process["visibleWindows"] > 0
             assert process["bundle"] == "com.anthropic.claudefordesktop"
             assert process["optOutsSetInProcess"] == list(KEYS)
+            assert process.get("localProxyCanaryStatus") == 204
             assert state["archiveHash"] == after["asar"] == launched["asar"]
             assert state["version"] == version
             assert before["state"] != launched["state"]
@@ -174,6 +189,18 @@ def run():
             previous = launched
         finally:
             stop(pid)
+            events, _ = launcher.communicate(timeout=20)
+            assert launcher.returncode == 0
+            for line in events.splitlines():
+                event = json.loads(line)
+                if event.get("host") == "canary.invalid":
+                    print("Local test request", event, flush=True)
+                    assert event == {
+                        "host": "canary.invalid", "method": "POST", "action": "sink", "bytes": 5
+                    }
+                    break
+            else:
+                raise RuntimeError("The launcher's own listener missed the canary")
 
 
 if __name__ == "__main__":
