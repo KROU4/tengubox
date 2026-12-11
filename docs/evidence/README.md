@@ -1,5 +1,11 @@
 ![Лабораторные замеры TenguBox](../assets/measurements.webp)
 
+# Проверка v0.3.0
+
+[Strict на Windows](strict-windows.md) · [Результаты по этапам в JSON](strict-windows.json) · [Одноразовая Windows VM](../../.github/workflows/strict-windows.yml)
+
+Сопоставлены прямой запуск подписанного Desktop, два способа запуска через TenguBox, смена пути и запуск после удаления. Контрольный клиент TCP и UDP учитывается отдельно. [Сводка соединений Desktop](../desktop-connections.md) объединяет результаты по версиям и платформам.
+
 # Проверка v0.2.0
 
 | Что проверить | Наблюдения | Как воспроизвести |

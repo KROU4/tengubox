@@ -1,0 +1,794 @@
+[
+  {
+    "run": "https://github.com/KROU4/tengubox/actions/runs/48898834125",
+    "sourceCommit": "1df5ca0afe1e29735ffed1d4d856368e9c7530bd",
+    "desktopPackage": "https://downloads.claude.ai/releases/win32/x64/19.9903.1/Claude-f254c3e77c997354f53c20415f7be138de1bcb8e.msix",
+    "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+    "windowSession": 2,
+    "userInteractive": true,
+    "phases": {
+      "before": {
+        "sampleCount": 51,
+        "lastSampleMs": 24023,
+        "samplesWithClient": 51,
+        "windowObserved": true,
+        "directTcpPeak": 8,
+        "directTcpStates": [
+          5
+        ],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": null,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      },
+      "explicit-strict": {
+        "sampleCount": 58,
+        "lastSampleMs": 23901,
+        "samplesWithClient": 46,
+        "windowObserved": true,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": null,
+        "canaryHttpStatus": 204,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+        "proxyEvents": []
+      },
+      "enabled-default": {
+        "sampleCount": 59,
+        "lastSampleMs": 23962,
+        "samplesWithClient": 47,
+        "windowObserved": true,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": null,
+        "canaryHttpStatus": 204,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+        "proxyEvents": []
+      },
+      "occupied-port": {
+        "sampleCount": 16,
+        "lastSampleMs": 5092,
+        "samplesWithClient": 0,
+        "windowObserved": false,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": 2,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      },
+      "unregistered-path": {
+        "sampleCount": 15,
+        "lastSampleMs": 4753,
+        "samplesWithClient": 0,
+        "windowObserved": false,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": 2,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      },
+      "registered-path": {
+        "sampleCount": 60,
+        "lastSampleMs": 23713,
+        "samplesWithClient": 47,
+        "windowObserved": true,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": null,
+        "canaryHttpStatus": 204,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+        "proxyEvents": []
+      },
+      "after-uninstall": {
+        "sampleCount": 58,
+        "lastSampleMs": 23877,
+        "samplesWithClient": 58,
+        "windowObserved": true,
+        "directTcpPeak": 9,
+        "directTcpStates": [
+          5
+        ],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": null,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      }
+    },
+    "firewallControl": {
+      "before": {
+        "tcpExternal": {
+          "connected": true,
+          "code": null
+        },
+        "udpResolver": {
+          "connected": true,
+          "code": null
+        },
+        "tcpLoopback": {
+          "connected": true,
+          "code": null
+        }
+      },
+      "activeRule": true,
+      "blocked": {
+        "tcpExternal": {
+          "connected": false,
+          "code": "EACCES"
+        },
+        "udpResolver": {
+          "connected": false,
+          "code": "ETIMEDOUT"
+        },
+        "tcpLoopback": {
+          "connected": true,
+          "code": null
+        }
+      },
+      "ruleRemoved": true,
+      "after": {
+        "tcpExternal": {
+          "connected": true,
+          "code": null
+        },
+        "udpResolver": {
+          "connected": true,
+          "code": null
+        },
+        "tcpLoopback": {
+          "connected": true,
+          "code": null
+        }
+      }
+    },
+    "registration": {
+      "firewallBefore": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      },
+      "firewallEnabled": {
+        "ruleCount": 1,
+        "marker": true,
+        "egressProxyUrl": "http://127.0.0.1:17843"
+      },
+      "firewallBothPaths": {
+        "ruleCount": 2,
+        "marker": true,
+        "egressProxyUrl": "http://127.0.0.1:17843"
+      },
+      "firewallDisabled": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      },
+      "firewallBeforeUninstall": {
+        "ruleCount": 2,
+        "marker": true,
+        "egressProxyUrl": "http://127.0.0.1:17843"
+      },
+      "firewallUninstalled": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      },
+      "firewallFinal": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      }
+    },
+    "profilesRestored": true,
+    "hostsSha256": [
+      "5F79453446F8DB4127D5D24724818EC8A60BDD48BE6C3DFED1FDD82ECE6C8068",
+      "5F79453446F8DB4127D5D24724818EC8A60BDD48BE6C3DFED1FDD82ECE6C8068"
+    ],
+    "error": null
+  },
+  {
+    "run": "https://github.com/KROU4/tengubox/actions/runs/48899472921",
+    "sourceCommit": "7747bc88cc4582df8739d215c47dbb46baac35d6",
+    "desktopPackage": "https://downloads.claude.ai/releases/win32/x64/19.9903.1/Claude-f254c3e77c997354f53c20415f7be138de1bcb8e.msix",
+    "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+    "windowSession": 2,
+    "userInteractive": true,
+    "phases": {
+      "before": {
+        "sampleCount": 57,
+        "lastSampleMs": 23927,
+        "samplesWithClient": 57,
+        "windowObserved": true,
+        "directTcpPeak": 6,
+        "directTcpStates": [
+          5
+        ],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": null,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      },
+      "explicit-strict": {
+        "sampleCount": 59,
+        "lastSampleMs": 24048,
+        "samplesWithClient": 49,
+        "windowObserved": true,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 2,
+        "launcherExitCode": null,
+        "canaryHttpStatus": 204,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+        "proxyEvents": [
+          {
+            "host": "assets-proxy.anthropic.com",
+            "action": "denied",
+            "events": 21,
+            "bytes": 0
+          },
+          {
+            "host": "browser-intake-us5-datadoghq.com",
+            "action": "denied",
+            "events": 3,
+            "bytes": 0
+          },
+          {
+            "host": "claude.ai",
+            "action": "closed",
+            "events": 2,
+            "bytes": 65884
+          },
+          {
+            "host": "claude.ai",
+            "action": "tunnel",
+            "events": 2,
+            "bytes": null
+          },
+          {
+            "host": "js.hcaptcha.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          },
+          {
+            "host": "s-cdn.anthropic.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          }
+        ]
+      },
+      "enabled-default": {
+        "sampleCount": 58,
+        "lastSampleMs": 24028,
+        "samplesWithClient": 49,
+        "windowObserved": true,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 2,
+        "launcherExitCode": null,
+        "canaryHttpStatus": 204,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+        "proxyEvents": [
+          {
+            "host": "assets-proxy.anthropic.com",
+            "action": "denied",
+            "events": 19,
+            "bytes": 0
+          },
+          {
+            "host": "browser-intake-us5-datadoghq.com",
+            "action": "denied",
+            "events": 3,
+            "bytes": 0
+          },
+          {
+            "host": "claude.ai",
+            "action": "closed",
+            "events": 2,
+            "bytes": 71170
+          },
+          {
+            "host": "claude.ai",
+            "action": "tunnel",
+            "events": 2,
+            "bytes": null
+          },
+          {
+            "host": "js.hcaptcha.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          },
+          {
+            "host": "s-cdn.anthropic.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          }
+        ]
+      },
+      "occupied-port": {
+        "sampleCount": 12,
+        "lastSampleMs": 3693,
+        "samplesWithClient": 0,
+        "windowObserved": false,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": 2,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      },
+      "unregistered-path": {
+        "sampleCount": 11,
+        "lastSampleMs": 3370,
+        "samplesWithClient": 0,
+        "windowObserved": false,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": 2,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      },
+      "registered-path": {
+        "sampleCount": 57,
+        "lastSampleMs": 23813,
+        "samplesWithClient": 48,
+        "windowObserved": true,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 2,
+        "launcherExitCode": null,
+        "canaryHttpStatus": 204,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+        "proxyEvents": [
+          {
+            "host": "assets-proxy.anthropic.com",
+            "action": "denied",
+            "events": 19,
+            "bytes": 0
+          },
+          {
+            "host": "browser-intake-us5-datadoghq.com",
+            "action": "denied",
+            "events": 3,
+            "bytes": 0
+          },
+          {
+            "host": "claude.ai",
+            "action": "closed",
+            "events": 2,
+            "bytes": 65917
+          },
+          {
+            "host": "claude.ai",
+            "action": "tunnel",
+            "events": 2,
+            "bytes": null
+          },
+          {
+            "host": "js.hcaptcha.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          },
+          {
+            "host": "s-cdn.anthropic.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          }
+        ]
+      },
+      "after-uninstall": {
+        "sampleCount": 55,
+        "lastSampleMs": 24097,
+        "samplesWithClient": 55,
+        "windowObserved": true,
+        "directTcpPeak": 9,
+        "directTcpStates": [
+          5
+        ],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": null,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      }
+    },
+    "firewallControl": {
+      "before": {
+        "tcpExternal": {
+          "connected": true,
+          "code": null
+        },
+        "udpResolver": {
+          "connected": true,
+          "code": null
+        },
+        "tcpLoopback": {
+          "connected": true,
+          "code": null
+        }
+      },
+      "activeRule": true,
+      "blocked": {
+        "tcpExternal": {
+          "connected": false,
+          "code": "EACCES"
+        },
+        "udpResolver": {
+          "connected": false,
+          "code": "ETIMEDOUT"
+        },
+        "tcpLoopback": {
+          "connected": true,
+          "code": null
+        }
+      },
+      "ruleRemoved": true,
+      "after": {
+        "tcpExternal": {
+          "connected": true,
+          "code": null
+        },
+        "udpResolver": {
+          "connected": true,
+          "code": null
+        },
+        "tcpLoopback": {
+          "connected": true,
+          "code": null
+        }
+      }
+    },
+    "registration": {
+      "firewallBefore": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      },
+      "firewallEnabled": {
+        "ruleCount": 1,
+        "marker": true,
+        "egressProxyUrl": "http://127.0.0.1:17843"
+      },
+      "firewallBothPaths": {
+        "ruleCount": 2,
+        "marker": true,
+        "egressProxyUrl": "http://127.0.0.1:17843"
+      },
+      "firewallDisabled": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      },
+      "firewallBeforeUninstall": {
+        "ruleCount": 2,
+        "marker": true,
+        "egressProxyUrl": "http://127.0.0.1:17843"
+      },
+      "firewallUninstalled": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      },
+      "firewallFinal": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      }
+    },
+    "profilesRestored": true,
+    "hostsSha256": [
+      "D4690EA0D9D7C34152BA1651BC0A7EA36AFF3AE35A53B8898B3734D861477707",
+      "D4690EA0D9D7C34152BA1651BC0A7EA36AFF3AE35A53B8898B3734D861477707"
+    ],
+    "error": null
+  },
+  {
+    "run": "https://github.com/KROU4/tengubox/actions/runs/48900278804",
+    "sourceCommit": "47e1440034998fca1c30b50c2c63b5f7dd977d59",
+    "desktopPackage": "https://downloads.claude.ai/releases/win32/x64/19.9903.1/Claude-f254c3e77c997354f53c20415f7be138de1bcb8e.msix",
+    "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+    "windowSession": 2,
+    "userInteractive": true,
+    "phases": {
+      "before": {
+        "sampleCount": 48,
+        "lastSampleMs": 23751,
+        "samplesWithClient": 48,
+        "windowObserved": true,
+        "directTcpPeak": 7,
+        "directTcpStates": [
+          5
+        ],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": null,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      },
+      "explicit-strict": {
+        "sampleCount": 54,
+        "lastSampleMs": 23928,
+        "samplesWithClient": 42,
+        "windowObserved": true,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 2,
+        "launcherExitCode": null,
+        "canaryHttpStatus": 204,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+        "proxyEvents": [
+          {
+            "host": "assets-proxy.anthropic.com",
+            "action": "denied",
+            "events": 21,
+            "bytes": 0
+          },
+          {
+            "host": "browser-intake-us5-datadoghq.com",
+            "action": "denied",
+            "events": 3,
+            "bytes": 0
+          },
+          {
+            "host": "claude.ai",
+            "action": "closed",
+            "events": 2,
+            "bytes": 65713
+          },
+          {
+            "host": "claude.ai",
+            "action": "tunnel",
+            "events": 2,
+            "bytes": null
+          },
+          {
+            "host": "js.hcaptcha.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          },
+          {
+            "host": "s-cdn.anthropic.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          }
+        ]
+      },
+      "enabled-default": {
+        "sampleCount": 52,
+        "lastSampleMs": 23835,
+        "samplesWithClient": 40,
+        "windowObserved": true,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 2,
+        "launcherExitCode": null,
+        "canaryHttpStatus": 204,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+        "proxyEvents": [
+          {
+            "host": "assets-proxy.anthropic.com",
+            "action": "denied",
+            "events": 19,
+            "bytes": 0
+          },
+          {
+            "host": "browser-intake-us5-datadoghq.com",
+            "action": "denied",
+            "events": 3,
+            "bytes": 0
+          },
+          {
+            "host": "claude.ai",
+            "action": "closed",
+            "events": 2,
+            "bytes": 65733
+          },
+          {
+            "host": "claude.ai",
+            "action": "tunnel",
+            "events": 2,
+            "bytes": null
+          },
+          {
+            "host": "js.hcaptcha.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          },
+          {
+            "host": "s-cdn.anthropic.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          }
+        ]
+      },
+      "occupied-port": {
+        "sampleCount": 16,
+        "lastSampleMs": 5138,
+        "samplesWithClient": 0,
+        "windowObserved": false,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": 2,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      },
+      "unregistered-path": {
+        "sampleCount": 15,
+        "lastSampleMs": 4782,
+        "samplesWithClient": 0,
+        "windowObserved": false,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": 2,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      },
+      "registered-path": {
+        "sampleCount": 51,
+        "lastSampleMs": 23914,
+        "samplesWithClient": 39,
+        "windowObserved": true,
+        "directTcpPeak": 0,
+        "directTcpStates": [],
+        "clientLoopbackProxyTcpPeak": 2,
+        "launcherExitCode": null,
+        "canaryHttpStatus": 204,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201",
+        "proxyEvents": [
+          {
+            "host": "assets-proxy.anthropic.com",
+            "action": "denied",
+            "events": 19,
+            "bytes": 0
+          },
+          {
+            "host": "browser-intake-us5-datadoghq.com",
+            "action": "denied",
+            "events": 3,
+            "bytes": 0
+          },
+          {
+            "host": "claude.ai",
+            "action": "closed",
+            "events": 2,
+            "bytes": 65639
+          },
+          {
+            "host": "claude.ai",
+            "action": "tunnel",
+            "events": 2,
+            "bytes": null
+          },
+          {
+            "host": "js.hcaptcha.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          },
+          {
+            "host": "s-cdn.anthropic.com",
+            "action": "denied",
+            "events": 1,
+            "bytes": 0
+          }
+        ]
+      },
+      "after-uninstall": {
+        "sampleCount": 51,
+        "lastSampleMs": 23810,
+        "samplesWithClient": 51,
+        "windowObserved": true,
+        "directTcpPeak": 6,
+        "directTcpStates": [
+          5
+        ],
+        "clientLoopbackProxyTcpPeak": 0,
+        "launcherExitCode": null,
+        "canaryHttpStatus": null,
+        "asarSha256": "85C7ED7770A4CCD6FE24CE6F4DAFFC78106717F267AD9FD986F5862FA4162201"
+      }
+    },
+    "firewallControl": {
+      "before": {
+        "tcpExternal": {
+          "connected": true,
+          "code": null
+        },
+        "udpResolver": {
+          "connected": true,
+          "code": null
+        },
+        "tcpLoopback": {
+          "connected": true,
+          "code": null
+        }
+      },
+      "activeRule": true,
+      "blocked": {
+        "tcpExternal": {
+          "connected": false,
+          "code": "EACCES"
+        },
+        "udpResolver": {
+          "connected": false,
+          "code": "ETIMEDOUT"
+        },
+        "tcpLoopback": {
+          "connected": true,
+          "code": null
+        }
+      },
+      "ruleRemoved": true,
+      "after": {
+        "tcpExternal": {
+          "connected": true,
+          "code": null
+        },
+        "udpResolver": {
+          "connected": true,
+          "code": null
+        },
+        "tcpLoopback": {
+          "connected": true,
+          "code": null
+        }
+      }
+    },
+    "registration": {
+      "firewallBefore": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      },
+      "firewallEnabled": {
+        "ruleCount": 1,
+        "marker": true,
+        "egressProxyUrl": null
+      },
+      "firewallBothPaths": {
+        "ruleCount": 2,
+        "marker": true,
+        "egressProxyUrl": null
+      },
+      "firewallDisabled": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      },
+      "firewallBeforeUninstall": {
+        "ruleCount": 2,
+        "marker": true,
+        "egressProxyUrl": null
+      },
+      "firewallUninstalled": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      },
+      "firewallFinal": {
+        "ruleCount": 0,
+        "marker": false,
+        "egressProxyUrl": null
+      }
+    },
+    "profilesRestored": true,
+    "hostsSha256": [
+      "D6DD554D5F396310B92C609833AEC833A3EE2957B99C4002FE6EEE4B01E36C06",
+      "D6DD554D5F396310B92C609833AEC833A3EE2957B99C4002FE6EEE4B01E36C06"
+    ],
+    "error": null
+  }
+]

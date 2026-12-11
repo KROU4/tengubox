@@ -2,9 +2,23 @@
 
 [Русский](desktop-connections.md) · English
 
-When launched without signing in, Claude Desktop connected directly to external addresses while a local proxy was running. These observations cover TenguBox v0.2.0 and builds leading up to it. Strict mode needs its own measurements. The purpose of the encrypted traffic is unknown, so the captures cannot establish whether telemetry was sent. [Methods and observations](evidence/desktop-traffic.md)
+In v0.2.0 Claude Desktop connected directly to external addresses while a local proxy was running. The v0.3.0 experiment covers Windows strict mode separately. The purpose of the encrypted traffic is unknown, so the captures cannot establish whether telemetry was sent. [Methods and observations](evidence/desktop-traffic.md)
 
-## Windows 11 x64
+## Windows strict · v0.3.0
+
+In three signed-out launches of Desktop 19.9903.1 the client connected to the local proxy. Direct external TCP connections appeared in samples before installation and after removal. None appeared in the three protected runs. The table totals CONNECT requests across these three runs.
+
+| Host | CONNECT | Result |
+|---|---:|---|
+| `assets-proxy.anthropic.com:443` | 59 | Denied |
+| `browser-intake-us5-datadoghq.com:443` | 9 | Denied |
+| `claude.ai:443` | 6 | Tunnel opened |
+| `js.hcaptcha.com:443` | 3 | Denied |
+| `s-cdn.anthropic.com:443` | 3 | Denied |
+
+These samples do not cover Desktop UDP traffic or TLS contents. Blocking resources may break sign-in. [Measurements and limits](evidence/strict-windows.md)
+
+## Windows 11 x64 · v0.2.0
 
 In the 90 seconds after launching Claude Desktop 6.28899.6 through TenguBox v0.2.0, the socket monitor recorded 15 unique external TCP connections in the `ESTABLISHED` state. The monitor recorded no connections to the local proxy port, and the proxy log recorded no events.
 
