@@ -15,6 +15,10 @@ async function run(command, args) {
       return require("./netguard/sink.cjs").sink(args[0]);
     case "clean":
       return require("./core/clean.cjs").clean(args);
+    case "install":
+      return require("./core/install.cjs").install(__filename);
+    case "uninstall":
+      return require("./core/install.cjs").uninstall();
     case "desktop":
       return require("./desktop/index.cjs").desktop(args, __filename);
     case "doctor":
@@ -23,7 +27,7 @@ async function run(command, args) {
       if (command && !["help", "--help", "-h"].includes(command))
         throw Error("Unknown command. Run tengubox --help");
       console.log(
-        `TenguBox ${version} | claude [args...] | desktop [args...] | doctor | verify [--online] | hosts add/remove | sink [port] | clean [--apply]`,
+        `TenguBox ${version} | claude [args...] | desktop [args...] | install | uninstall | doctor | verify [--online] | hosts add/remove | sink [port] | clean [--apply]`,
       );
   }
 }
