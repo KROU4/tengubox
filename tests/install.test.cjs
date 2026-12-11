@@ -44,6 +44,12 @@ test("real installer and wrapper work from a home with spaces, uninstall twice",
     sandbox,
     `
     const fs=require("node:fs");
+    const cp=require("node:child_process");
+    cp.spawnSync=(file,args,opts)=>{
+      if(opts?.env?.TENGUBOX_RULE_ACTION!=="uninstall")throw Error("Unexpected process in uninstall test");
+      fs.appendFileSync(require("node:path").join(__dirname,"rollback"),"x");
+      return {status:0,stdout:'{"enabled":false}'};
+    };
     const {join}=require("node:path");
     const system=process.platform==="win32"?join(process.env.SystemRoot,"System32","drivers","etc","hosts"):"/etc/hosts";
     for(const key of ["readFileSync","lstatSync","statSync","openSync"]){
@@ -60,6 +66,7 @@ test("real installer and wrapper work from a home with spaces, uninstall twice",
     ]);
   else run(join(bin, "tengubox"), ["uninstall"]);
   run(process.execPath, [bundle, "uninstall"]);
+  if (win) assert.equal(fs.readFileSync(join(home, "rollback"), "utf8"), "xx");
   assert.equal(fs.existsSync(bin), false);
   assert.equal(fs.readFileSync(join(home, ".tengubox", "unrelated"), "utf8"), "keep");
 });

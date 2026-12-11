@@ -26,6 +26,7 @@ $env:TENGUBOX_PROXY_LOG = '1'
 $report = [ordered]@{
     source = 'https://downloads.claude.ai/releases/win32/x64/19.9903.1/Claude-f254c3e77c997354f53c20415f7be138de1bcb8e.msix'
     windowSession = [Diagnostics.Process]::GetCurrentProcess().SessionId
+    userInteractive = [Environment]::UserInteractive
     phase = [ordered]@{}
 }
 
@@ -129,7 +130,8 @@ function Invoke-Canary {
 function Read-ProxyLog($path) {
     if (-not (Test-Path $path)) { return }
     Get-Content $path | ForEach-Object {
-        $event = $_ | ConvertFrom-Json -ErrorAction SilentlyContinue
+        if (-not $_.StartsWith('{')) { return }
+        try { $event = $_ | ConvertFrom-Json } catch { return }
         if ($event.host -match '^[a-zA-Z0-9.-]+$' -and $event.method -match '^[A-Za-z]+$' -and
             $event.action -match '^[a-zA-Z-]+$') {
             [ordered]@{ host = $event.host; method = $event.method; action = $event.action; bytes = $event.bytes }
@@ -161,7 +163,7 @@ function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$stric
     }
     try {
         $watch = [Diagnostics.Stopwatch]::StartNew()
-        while ($watch.Elapsed.TotalSeconds -lt 20) {
+        while ($watch.Elapsed.TotalSeconds -lt 24) {
             $clients = @(Update-ClientTree $launch $viaLauncher $clientIds)
             $ids = @($clients | ForEach-Object { [int]$_.ProcessId })
             $connections = @()
@@ -180,11 +182,13 @@ function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$stric
                 if ($address.IsIPv4MappedToIPv6) { $address = $address.MapToIPv4() }
                 -not [Net.IPAddress]::IsLoopback($address)
             })
-            $row.directTcpObserved = $row.directTcpObserved -or $direct.Count -gt 0
+            $connected = @($direct | Where-Object State -In @('Established', 'FinWait1', 'FinWait2', 'CloseWait', 'Closing', 'LastAck', 'TimeWait'))
+            $row.directTcpObserved = $row.directTcpObserved -or $connected.Count -gt 0
             $toProxy = @($connections | Where-Object { $_.RemoteAddress -eq '127.0.0.1' -and $_.RemotePort -eq $proxyPort })
             $row.samples += [ordered]@{
                 elapsedMs = $watch.ElapsedMilliseconds; clientPids = $ids
-                directTcp = $direct.Count; directStates = @($direct.State | Sort-Object -Unique); loopbackProxyTcp = $toProxy.Count
+                connectedDirectTcp = $connected.Count; directStates = @($direct.State | Sort-Object -Unique)
+                loopbackProxyTcp = $toProxy.Count
             }
             if ($strict -and -not $occupiedPort -and -not $row.listenerObserved) {
                 $row.listenerObserved = [bool](Get-NetTCPConnection -OwningProcess $launch.Id -LocalAddress '127.0.0.1' `
@@ -223,7 +227,7 @@ function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$stric
             throw 'The strict launcher must exit with an error before starting Claude when the proxy port is occupied.'
         }
     } else {
-        if ($row.clients.Count -eq 0) { throw "No Claude process observed during $name." }
+        if (-not ($row.samples | Where-Object { $_.clientPids.Count -gt 0 })) { throw "No Claude process observed during $name." }
         if ($strict -and (-not $row.listenerObserved -or $row.canaryStatus -ne 204 -or $canary.Count -eq 0 -or $row.directTcpObserved)) {
             throw "Strict observation failed during $name. See observations.json."
         }

@@ -35,7 +35,7 @@ function install(source) {
 }
 function uninstall() {
   const installed = check();
-  if (installed) require("../netguard/strict.cjs").inspectPolicy("uninstall");
+  require("../netguard/strict.cjs").inspectPolicy("uninstall");
   manage("remove");
   if (installed) for (const path of [command, bundle, manifest]) fs.rmSync(path, { force: true });
   const state = join(root, "state.json");

@@ -1,6 +1,7 @@
 # Windows PowerShell 5.1. Only a signed Claude Desktop executable is eligible.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+$env:PSModulePath = "$PSHOME\Modules"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $action = $env:TENGUBOX_RULE_ACTION
 $exe = $env:TENGUBOX_RULE_EXE
