@@ -1,7 +1,7 @@
 [
   {
     "id": "desktop-code-opt-out",
-    "appliesTo": ">=6.0.0 <7.0.0 || >=19.0.0 <20.0.0",
+    "appliesTo": ">=6.0.0 <7.0.0 || >=18.57950.2 <20.0.0",
     "file": "app.asar",
     "find": "DISABLE_TELEMETRY",
     "replace": {
@@ -14,7 +14,7 @@
   },
   {
     "id": "desktop-code-flags",
-    "appliesTo": ">=6.0.0 <7.0.0 || >=19.0.0 <20.0.0",
+    "appliesTo": ">=6.0.0 <7.0.0 || >=18.57950.2 <20.0.0",
     "file": "app.asar",
     "find": "DISABLE_GROWTHBOOK",
     "replace": {

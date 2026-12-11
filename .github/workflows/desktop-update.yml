@@ -1,0 +1,35 @@
+name: Desktop package upgrade
+on:
+  push:
+    paths:
+      - .github/workflows/desktop-update.yml
+      - scripts/update-*
+      - patches/desktop.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos-update:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      TENGUBOX_DESKTOP_PROXY: 'off'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build && node --test tests/desktop.test.cjs
+      - name: Install three signed releases over the same macOS application
+        run: |
+          swiftc scripts/update-observe.swift -o "$RUNNER_TEMP/observe"
+          python3 scripts/update-desktop.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-upgrade
+          path: ${{ runner.temp }}/observations/*.json
+          if-no-files-found: warn
+          retention-days: 7

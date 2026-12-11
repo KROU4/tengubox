@@ -20,13 +20,15 @@ test("hash change re-evaluates patch matchers, never writes the archive", async 
   const dir = fs.mkdtempSync(join(tmpdir(), "tengu-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const target = { exe: process.execPath, archive: join(dir, "app.asar") };
-  for (const version of ["6.1.0", "6.2.0", "7.0.0", "19.9903.1"]) {
+  for (const version of ["6.1.0", "6.2.0", "7.0.0", "18.57950.2", "19.9903.0", "19.9903.1"]) {
     const bytes = archive(version);
     fs.writeFileSync(target.archive, bytes);
     const info = await inspect(target);
     assert.equal(info.version, version);
     const state = record(info, dir);
     if (version === "6.2.0") assert.equal(state.previousVersion, "6.1.0");
+    if (version === "19.9903.0") assert.equal(state.previousVersion, "18.57950.2");
+    if (version === "19.9903.1") assert.equal(state.previousVersion, "19.9903.0");
     if (version === "7.0.0") assert.equal(state.patches[0].reason, "version mismatch");
     else assert.equal(info.env.DISABLE_TELEMETRY, "1");
     assert.deepEqual(fs.readFileSync(target.archive), bytes);
