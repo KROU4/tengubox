@@ -1,0 +1,43 @@
+{
+  "version": "19.9903.0",
+  "zipSha256": "a490fc5cd37a2a84cb46bfa8a06290ab47b38ab3ff301417171560be910a370e",
+  "beforeInstall": {
+    "asar": "3629221b3ab1222663af9f4034dd77b29d1669ce842365ae764033ba856bec5f",
+    "state": "45785062ee856aa25e3185385a0fd524cfe86df9dbd519f817819c714564a0a1"
+  },
+  "afterInstall": {
+    "asar": "88afba57590233240641410873724cf1af245c25357aa13de087c6b8c36f3297",
+    "state": "45785062ee856aa25e3185385a0fd524cfe86df9dbd519f817819c714564a0a1"
+  },
+  "afterLaunch": {
+    "asar": "88afba57590233240641410873724cf1af245c25357aa13de087c6b8c36f3297",
+    "state": "a38e5fe55e644f10d84c333e9724446bc616883838d45d564b22eb520cf2caef"
+  },
+  "observed": {
+    "visibleWindows": 1,
+    "bundle": "com.anthropic.claudefordesktop",
+    "finishedLaunching": true,
+    "optOutsSetInProcess": [
+      "DISABLE_TELEMETRY",
+      "DISABLE_ERROR_REPORTING",
+      "DISABLE_FEEDBACK_COMMAND",
+      "DISABLE_GROWTHBOOK",
+      "CLAUDE_CODE_DISABLE_FEATURE_FLAGS"
+    ],
+    "localProxyCanaryStatus": 204
+  },
+  "previousVersion": "18.57950.2",
+  "started": "2026-12-11T22:08:48.163Z",
+  "recordedAsar": "88afba57590233240641410873724cf1af245c25357aa13de087c6b8c36f3297",
+  "recordedVersion": "19.9903.0",
+  "patches": [
+    {
+      "id": "desktop-code-opt-out",
+      "status": "applied to launch environment"
+    },
+    {
+      "id": "desktop-code-flags",
+      "status": "applied to launch environment"
+    }
+  ]
+}
