@@ -258,6 +258,47 @@ function Update-ClientTree($rootProcess, [bool]$viaLauncher, $clientIds) {
     $processes | Where-Object { $clientIds.Contains([int]$_.ProcessId) }
 }
 
+function Stop-ClientTree($clientIds) {
+    # Rebuild the live tree from known Desktop executables, not stale recorded PIDs.
+    $snapshot = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, ExecutablePath, CreationDate)
+    $confirmed = [Collections.Generic.HashSet[int]]::new()
+    $ordered = [Collections.Generic.List[object]]::new()
+    foreach ($process in $snapshot) {
+        if ($clientIds.Contains([int]$process.ProcessId) -and $process.ExecutablePath -ieq $env:TENGUBOX_DESKTOP) {
+            [void]$confirmed.Add([int]$process.ProcessId)
+            $ordered.Add($process)
+        }
+    }
+    do {
+        $count = $confirmed.Count
+        foreach ($process in $snapshot) {
+            if ($confirmed.Contains([int]$process.ParentProcessId) -and $confirmed.Add([int]$process.ProcessId)) {
+                $ordered.Add($process)
+            }
+        }
+    } while ($confirmed.Count -ne $count)
+    $ordered.Reverse()
+    foreach ($item in $ordered) {
+        $process = $null
+        try {
+            try { $process = [Diagnostics.Process]::GetProcessById([int]$item.ProcessId) }
+            catch [ArgumentException] { continue }
+            try {
+                # Avoid acting on a different process if Windows reused the PID after the snapshot.
+                if ($process.HasExited) { continue }
+                if (-not $item.CreationDate -or
+                    [Math]::Abs(($process.StartTime.ToUniversalTime() - $item.CreationDate.ToUniversalTime()).TotalSeconds) -ge 1) {
+                    throw "Could not confirm process identity for PID $($item.ProcessId)."
+                }
+                $process.Kill()
+                if (-not $process.WaitForExit(4000)) { throw "Client process $($item.ProcessId) did not exit within four seconds." }
+            } catch {
+                if (-not $process.HasExited) { throw }
+            }
+        } finally { if ($process) { $process.Dispose() } }
+    }
+}
+
 function Invoke-Canary {
     Add-Type -AssemblyName System.Net.Http
     $handler = [Net.Http.HttpClientHandler]::new()
@@ -351,10 +392,7 @@ function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$stric
     } finally {
         [void](Update-ClientTree $launch $viaLauncher $clientIds)
         $row.clients = @($clientIds | Sort-Object)
-        if ($clientIds.Count -gt 0) {
-            Stop-Process -Id @($clientIds) -ErrorAction SilentlyContinue
-            Wait-Process -Id @($clientIds) -Timeout 4 -ErrorAction SilentlyContinue
-        }
+        Stop-ClientTree $clientIds
         if ($viaLauncher -and -not $launch.WaitForExit(3000)) { Stop-Process -Id $launch.Id -ErrorAction SilentlyContinue }
         if (Test-Path $stderr) {
             Get-Content $stderr | Set-Content (Join-Path $results.FullName "$name-launcher.log")
