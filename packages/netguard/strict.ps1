@@ -13,13 +13,17 @@ $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $sid = $identity.User.Value
 $admin = ([Security.Principal.WindowsPrincipal]$identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
-function Get-PolicyValue([string]$name) {
+function Test-PolicyValue([string]$name) {
     if (Test-Path -LiteralPath $policy) {
-        $key = Get-Item -LiteralPath $policy
-        if ($key.GetValueNames() -contains $name) {
-            return $key.GetValue($name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
-        }
+        return (Get-Item -LiteralPath $policy).GetValueNames() -contains $name
     }
+    return $false
+}
+function Get-PolicyIssues {
+    $issues = @()
+    if (Test-PolicyValue 'egressProxyUrl') { $issues += 'Existing Claude proxy policy conflicts with strict mode.' }
+    if (Test-PolicyValue 'egressProxyPacUrl') { $issues += 'Existing Claude PAC policy conflicts with strict mode.' }
+    return $issues
 }
 function Assert-DesktopClosed {
     if (Get-Process -Name Claude -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe -or $_.Path -like '*\WindowsApps\Claude_*\app\Claude.exe' }) {
@@ -81,13 +85,6 @@ function Remove-OwnedRule([string]$path) {
 }
 function Remove-Strict {
     foreach ($path in $paths) { Remove-OwnedRule $path }
-    if ((Get-PolicyValue 'egressProxyUrl') -eq $proxy) {
-        Remove-ItemProperty -LiteralPath $policy -Name 'egressProxyUrl'
-    }
-    if ($createdPolicy -and (Test-Path -LiteralPath $policy)) {
-        $key = Get-Item -LiteralPath $policy
-        if ($key.ValueCount -eq 0 -and $key.SubKeyCount -eq 0) { Remove-Item -LiteralPath $policy }
-    }
     Remove-ItemProperty -LiteralPath $marker -Name Strict
     if ($createdMarker) {
         $key = Get-Item -LiteralPath $marker
@@ -95,7 +92,7 @@ function Remove-Strict {
     }
 }
 function Write-Registration([string[]]$programs) {
-    $record = @{ Owner=$owner; Programs=$programs; CreatedPolicy=$createdPolicy; CreatedMarker=$createdMarker }
+    $record = @{ Owner=$owner; Programs=$programs; CreatedMarker=$createdMarker }
     New-ItemProperty -LiteralPath $marker -Name Strict -Value ($record | ConvertTo-Json -Compress) -PropertyType String -Force | Out-Null
 }
 function Invoke-Strict {
@@ -110,17 +107,15 @@ function Invoke-Strict {
         $blocked = @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object {
             $_.Enabled -ne 'True' -or [string]$_.AllowLocalFirewallRules -eq 'False'
         } | Select-Object -ExpandProperty Name)
-        return @{ enabled = $false; unavailableProfiles = $blocked }
+        return @{ enabled = $false; unavailableProfiles = $blocked; issues = @(Get-PolicyIssues) }
     }
     $paths = @()
     $owner = "TenguBox v1 / $sid"
-    $createdPolicy = !(Test-Path -LiteralPath $policy)
     if ($managed) {
         $state = (Get-Item -LiteralPath $marker).GetValue('Strict') | ConvertFrom-Json
         $createdMarker = [bool]$state.CreatedMarker
         if ($state.Owner -ne $owner -or !$state.Programs) { throw 'Strict mode belongs to another Windows user or its registration is incomplete.' }
         $paths = @($state.Programs)
-        $createdPolicy = [bool]$state.CreatedPolicy
     }
     if ($action -in 'enable','disable','uninstall' -and !$admin) { throw 'Run this command from an elevated PowerShell as the installing user.' }
     if ($action -in 'disable','uninstall') {
@@ -135,9 +130,7 @@ function Invoke-Strict {
         try { Assert-Firewall } catch { $issues += $_.Exception.Message }
         try { Assert-Desktop } catch { $issues += $_.Exception.Message }
         if ($paths -notcontains $exe) { $issues += 'No matching Desktop path registered.' }
-        if ((Get-PolicyValue 'egressProxyUrl') -ne $proxy -or $null -ne (Get-PolicyValue 'egressProxyPacUrl')) {
-            $issues += 'Claude proxy policy changed.'
-        }
+        $issues += @(Get-PolicyIssues)
         foreach ($path in $paths) {
             try { Assert-Rule $path } catch { $issues += $_.Exception.Message }
         }
@@ -146,11 +139,9 @@ function Invoke-Strict {
     Assert-Firewall
     Assert-Desktop
     if ($action -ne 'status') { Assert-DesktopClosed }
-    if ($null -ne (Get-PolicyValue 'egressProxyPacUrl')) { throw 'Existing Claude PAC policy. No changes were made.' }
-    $configured = Get-PolicyValue 'egressProxyUrl'
-    if ($managed -and $configured -ne $proxy) { throw 'Claude proxy policy changed. Restore it or disable strict mode before retrying.' }
+    $policyIssues = @(Get-PolicyIssues)
+    if ($policyIssues.Count) { throw ($policyIssues -join ' ') }
     if ($action -eq 'enable') {
-        if (!$managed -and $null -ne $configured) { throw 'Existing Claude proxy policy. No changes were made.' }
         $name = Get-RuleName $exe
         $prior = Find-Rule $name 'PersistentStore'
         if ($prior -and $paths -notcontains $exe) { throw 'An unmanaged firewall rule already uses this name.' }
@@ -164,11 +155,6 @@ function Invoke-Strict {
                 New-NetFirewallRule -PolicyStore PersistentStore -Name $name -DisplayName 'TenguBox - Claude Desktop direct egress' -Group $group -Description $owner -Direction Outbound -Action Block -Program $exe -Profile Any -Enabled True -Protocol Any | Out-Null
             }
             Assert-Rule $exe
-            if (!$managed) {
-                if ($createdPolicy) { New-Item -Path $policy | Out-Null }
-                New-ItemProperty -LiteralPath $policy -Name egressProxyUrl -PropertyType String -Value $proxy | Out-Null
-                if ((Get-PolicyValue 'egressProxyUrl') -ne $proxy) { throw 'Claude proxy registration failed.' }
-            }
         } catch {
             if (!$managed) { Remove-Strict }
             elseif (!$prior) { Remove-OwnedRule $exe; Write-Registration $previous }

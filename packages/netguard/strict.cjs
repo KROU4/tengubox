@@ -114,7 +114,7 @@ function strict(args) {
   }
   if (state.enabled) {
     console.error(
-      "Machine-wide Claude policy active. Start with tengubox desktop. Network use still requires observation.",
+      "Machine-wide path firewall rule active. Start with tengubox desktop. Network use still requires observation.",
     );
   }
 }

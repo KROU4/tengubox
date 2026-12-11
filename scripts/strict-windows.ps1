@@ -22,6 +22,7 @@ $policyKey = 'HKLM:\SOFTWARE\Policies\Claude'
 $markerKey = 'HKLM:\SOFTWARE\TenguBox'
 $proxyPort = 17843
 $proxy = "http://127.0.0.1:$proxyPort"
+$allowedDesktopHosts = @(Get-Content -Raw (Join-Path $PSScriptRoot '../packages/netguard/desktop-hosts.json') | ConvertFrom-Json)
 $env:TENGUBOX_PROXY_LOG = '1'
 $report = [ordered]@{
     source = 'https://downloads.claude.ai/releases/win32/x64/19.9903.1/Claude-f254c3e77c997354f53c20415f7be138de1bcb8e.msix'
@@ -102,7 +103,7 @@ function Assert-Rollback($state) {
 }
 
 function Assert-ProtectedPaths($state, [string[]]$paths) {
-    if (-not $state.marker -or $state.egressProxyUrl -cne $proxy -or
+    if (-not $state.marker -or $null -ne $state.egressProxyUrl -or
         $state.rules.Count -ne $paths.Count -or
         (Compare-Object @($paths) @($state.rules.program)) -or
         (Compare-Object @($paths) @($state.registeredPrograms)) -or
@@ -111,7 +112,7 @@ function Assert-ProtectedPaths($state, [string[]]$paths) {
             $_.enabled -ne 'True' -or $_.profile -ne 'Any' -or
             [string]$_.remoteAddress -ne 'Any' -or $_.protocol -ne 'Any'
         })) {
-        throw 'Strict must register exactly the expected Claude paths and protect each with an outbound block rule.'
+        throw 'Strict must leave the Claude egress policy absent, register exactly the expected Claude paths and protect each with an outbound block rule.'
     }
     Assert-OtherFirewallRules
 }
@@ -366,6 +367,9 @@ function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$stric
         $row.desktopConnectEvents = $connections.Count
         $row.openedTunnels = @($connections | Where-Object action -eq 'tunnel').Count
         $row.deniedTunnels = @($connections | Where-Object action -eq 'denied').Count
+        $row.allowedTunnelsWithBytes = @($connections | Where-Object {
+            $_.action -eq 'closed' -and $_.host -in $allowedDesktopHosts -and $_.bytes -gt 0
+        }).Count
         $row.clientToProxy = [bool]($row.samples | Where-Object loopbackProxyTcp -GT 0)
         $row.desktopConnectHosts = @($connections | ForEach-Object { $_.host } | Sort-Object -Unique)
         $row.asarSha256 = (Get-FileHash $asar).Hash
@@ -479,8 +483,8 @@ try {
     Observe-Desktop 'after-uninstall'
     foreach ($phase in 'explicit-strict','enabled-default','registered-path') {
         $row = $report.phase[$phase]
-        if (!$row.clientToProxy -or !$row.openedTunnels) {
-            throw "Desktop did not demonstrate both a proxy connection and an open tunnel during $phase."
+        if (!$row.clientToProxy -or !$row.openedTunnels -or !$row.allowedTunnelsWithBytes) {
+            throw "Desktop did not demonstrate a proxy connection, an open tunnel and transferred bytes to an allowed host during $phase."
         }
     }
 } catch {
