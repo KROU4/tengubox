@@ -1,0 +1,63 @@
+name: Public installer
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Compare the public installer and installed bundle to the release tag
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e "$HOME/.tengubox"
+          url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/scripts/install.sh"
+          curl -fsSL --retry 4 "$url" > "$RUNNER_TEMP/install.sh"
+          cmp scripts/install.sh "$RUNNER_TEMP/install.sh"
+          for pass in 1 2; do
+            echo "Install cycle $pass"
+            sh "$RUNNER_TEMP/install.sh"
+            export PATH="$HOME/.tengubox/bin:$PATH"
+            cmp dist/tengubox.cjs "$HOME/.tengubox/bin/tengubox.cjs"
+            test "v$(tengubox --version)" = "$GITHUB_REF_NAME"
+            tengubox verify
+            tengubox uninstall
+            test ! -e "$HOME/.tengubox"
+          done
+      - name: Verify the public PowerShell installer and Windows wrapper
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path "$HOME/.tengubox") { throw 'Expected a clean runner' }
+          $url = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_REF_NAME/scripts/install.ps1"
+          $path = "$env:RUNNER_TEMP/install.ps1"
+          Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $path
+          if ((Get-FileHash $path).Hash -ne (Get-FileHash scripts/install.ps1).Hash) { throw 'Installer mismatch' }
+          foreach ($pass in 1,2) {
+            Invoke-Expression (Get-Content $path -Raw)
+            if ((Get-FileHash "$HOME/.tengubox/bin/tengubox.cjs").Hash -ne (Get-FileHash dist/tengubox.cjs).Hash) { throw 'Bundle mismatch' }
+            if ("v$(tengubox --version)" -ne $env:GITHUB_REF_NAME) { throw 'Version mismatch' }
+            tengubox verify
+            if ($LASTEXITCODE) { throw 'Verification failed' }
+            tengubox uninstall
+            if ($LASTEXITCODE -or (Test-Path "$HOME/.tengubox")) { throw 'Uninstall failed' }
+          }
