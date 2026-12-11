@@ -88,7 +88,9 @@ function launchPolicy(args, exe, inspect = inspectPolicy) {
   if (policy.enabled && args.some((arg) => /^--(?:no-proxy-server|proxy-)/i.test(arg))) {
     throw Error("Strict mode does not accept conflicting proxy switches.");
   }
-  return { strict: policy.enabled, args: args.filter((arg) => arg !== "--strict") };
+  const forwarded = args.filter((arg) => arg !== "--strict");
+  if (policy.enabled) forwarded.unshift(`--proxy-server=${address}`);
+  return { strict: policy.enabled, args: forwarded };
 }
 
 function strict(args) {

@@ -224,6 +224,7 @@ Promise.all([tcp(apiAddress, 443), udpDns(), tcp("127.0.0.1", Number(loopbackPor
         -not $control.before.tcpLoopback.connected -or -not $control.after.tcpExternal.connected -or
         -not $control.after.udpResolver.connected -or -not $control.after.tcpLoopback.connected -or
         $control.blocked.tcpExternal.connected -or $control.blocked.udpResolver.connected -or
+        $control.blocked.udpResolver.code -like 'DNS_*' -or
         -not $control.blocked.tcpLoopback.connected) {
         throw 'The Windows Firewall control did not match the expected external and loopback connectivity.'
     }
@@ -280,6 +281,7 @@ function Read-ProxyLog($path) {
         try { $event = $_ | ConvertFrom-Json } catch { return }
         if ($event.host -match '^[a-zA-Z0-9.-]+$' -and $event.method -match '^[A-Za-z]+$' -and
             $event.action -match '^[a-zA-Z-]+$') {
+            if ($event.host -match '\.w\.hcaptcha\.com$') { $event.host = '*.w.hcaptcha.com' }
             [ordered]@{ host = $event.host; method = $event.method; action = $event.action; bytes = $event.bytes }
         }
     }
@@ -362,6 +364,9 @@ function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$stric
         $connections = @($events | Where-Object { $_.method -eq 'CONNECT' })
         $row.canaryEvents = $canary
         $row.desktopConnectEvents = $connections.Count
+        $row.openedTunnels = @($connections | Where-Object action -eq 'tunnel').Count
+        $row.deniedTunnels = @($connections | Where-Object action -eq 'denied').Count
+        $row.clientToProxy = [bool]($row.samples | Where-Object loopbackProxyTcp -GT 0)
         $row.desktopConnectHosts = @($connections | ForEach-Object { $_.host } | Sort-Object -Unique)
         $row.asarSha256 = (Get-FileHash $asar).Hash
         Save-Report
@@ -374,6 +379,7 @@ function Observe-Desktop([string]$name, [string[]]$command = @(), [switch]$stric
         }
     } else {
         if (-not ($row.samples | Where-Object { $_.clientPids.Count -gt 0 })) { throw "No Claude process observed during $name." }
+        if (-not $strict -and -not $row.directTcpObserved) { throw "No direct TCP control observed during $name." }
         if ($strict -and (-not $row.listenerObserved -or $row.canaryStatus -ne 204 -or $canary.Count -eq 0 -or $row.directTcpObserved)) {
             throw "Strict observation failed during $name. See observations.json."
         }
@@ -471,6 +477,12 @@ try {
     if (Test-Path $installation) { throw 'Uninstall left the TenguBox installation directory.' }
     if ((Get-FileHash $hostsFile).Hash -cne $report.hostsBeforeSha256) { throw 'The hosts file changed.' }
     Observe-Desktop 'after-uninstall'
+    foreach ($phase in 'explicit-strict','enabled-default','registered-path') {
+        $row = $report.phase[$phase]
+        if (!$row.clientToProxy -or !$row.openedTunnels) {
+            throw "Desktop did not demonstrate both a proxy connection and an open tunnel during $phase."
+        }
+    }
 } catch {
     $report.error = $_.Exception.Message
     throw

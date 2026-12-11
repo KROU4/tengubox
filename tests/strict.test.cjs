@@ -8,7 +8,7 @@ test("strict is required when explicitly requested and automatic when registered
     calls.push([op, path]);
     return { enabled: true };
   };
-  const expected = { strict: true, args: ["--lang=en"] };
+  const expected = { strict: true, args: ["--proxy-server=http://127.0.0.1:17843", "--lang=en"] };
   assert.deepEqual(launchPolicy(["--strict", "--lang=en"], "client", enabled), expected);
   assert.deepEqual(launchPolicy(["--lang=en"], "client", enabled), expected);
   assert.deepEqual(calls, [
