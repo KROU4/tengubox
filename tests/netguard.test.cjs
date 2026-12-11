@@ -30,6 +30,22 @@ test("hosts preserve arbitrary bytes, BOM, newline style and refuse malformed bl
   ])
     assert.throws(() => render(bad, false));
 });
+test("a hosts reader between rollback write and truncate sees no residual domains", (t) => {
+  const path = join(temp(t), "hosts");
+  const original = "127.0.0.1 localhost\n#".padEnd(358, "x");
+  fs.writeFileSync(path, original);
+  manage("add", path);
+  const truncate = fs.ftruncateSync;
+  let intermediate;
+  t.mock.method(fs, "ftruncateSync", (fd, length) => {
+    intermediate = fs.readFileSync(path, "latin1");
+    return truncate(fd, length);
+  });
+  manage("remove", path);
+  assert.equal(intermediate.trimEnd(), original);
+  for (const host of domains) assert.ok(!intermediate.includes(host));
+  assert.equal(fs.readFileSync(path, "latin1"), original);
+});
 test("all policy routes use actual local HTTP, unrelated suffixes pass", () => {
   const rows = [...domains, ...allowed, "api.segment.io.example"];
   assert.deepEqual(

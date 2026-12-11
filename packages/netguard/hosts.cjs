@@ -53,11 +53,13 @@ function manage(action, path = hosts) {
   try {
     if (fs.readFileSync(path, "latin1") !== raw) throw Error("Concurrent hosts edit");
     try {
-      fs.writeFileSync(fd, next, "latin1");
+      // macOS may reload hosts between write and truncate. Overwrite every
+      // byte of the old tail in the same write so no stale names are visible.
+      fs.writeFileSync(fd, next.padEnd(raw.length, " "), "latin1");
       fs.ftruncateSync(fd, next.length);
       fs.fsyncSync(fd);
     } catch (e) {
-      fs.writeSync(fd, raw, 0, "latin1");
+      fs.writeSync(fd, raw.padEnd(next.length, " "), 0, "latin1");
       fs.ftruncateSync(fd, raw.length);
       throw e;
     }
