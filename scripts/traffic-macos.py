@@ -23,6 +23,25 @@ out.mkdir()
 os.environ["TENGUBOX_PROXY_LOG"] = "1"
 # Limit capture at source to Claude processes and outgoing traffic only.
 predicate = "(proc = 'Claude Helper' or proc = 'Claude' or eproc = 'Claude') and dir = 'out'"
+def stop_observer(trace):
+    # sudo may create a monitor and a separate process group on hosted macOS.
+    processes = sp.check_output(["ps", "-axo", "pid=,ppid=,comm="], text=True)
+    tree = {trace.pid}
+    for _ in range(4):
+        for line in processes.splitlines():
+            pid, parent, command = line.strip().split(None, 2)
+            if int(parent) in tree and Path(command).name in ("tcpdump", "sudo"):
+                tree.add(int(pid))
+    for line in processes.splitlines():
+        pid, parent, command = line.strip().split(None, 2)
+        if int(pid) in tree and Path(command).name == "tcpdump":
+            sp.run(["sudo", "-n", "kill", "-INT", pid], check=True)
+    try:
+        trace.wait(timeout=5)
+    except sp.TimeoutExpired:
+        trace.terminate()
+        trace.wait(timeout=10)
+
 for phase in ("direct", "guard"):
     capture = out / (phase + "-lengths.txt")
     with capture.open("w") as lengths, (out / (phase+"-proxy.txt")).open("w") as log:
@@ -63,7 +82,6 @@ for phase in ("direct", "guard"):
         finally:
             os.kill(pid,signal.SIGTERM)
             app.wait(timeout=20)
-            sp.run(["sudo","-n","kill","-INT",str(trace.pid)],check=False)
-            trace.wait(timeout=12)
+            stop_observer(trace)
         if not capture.stat().st_size:
             print("No matching packets, cannot infer silence",flush=True)
