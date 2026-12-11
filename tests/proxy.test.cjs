@@ -1,7 +1,24 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
-const { listen, endpoint, configure } = require("../packages/netguard/desktop-proxy.cjs");
+const {
+  listen,
+  endpoint,
+  configure,
+  proxyMode,
+} = require("../packages/netguard/desktop-proxy.cjs");
+test("Desktop preserves upstream proxies by default and requires an explicit override", () => {
+  assert.equal(proxyMode({ NO_PROXY: "*" }), "auto");
+  for (const key of ["http_proxy", "Https_Proxy", "ALL_PROXY"]) {
+    const env = { [key]: "http://proxy.example:8080" };
+    assert.equal(proxyMode(env), "inherited");
+    assert.equal(proxyMode({ ...env, TENGUBOX_DESKTOP_PROXY: "auto" }), "auto");
+    assert.equal(proxyMode({ ...env, TENGUBOX_DESKTOP_PROXY: "off" }), "off");
+    const local = "http://127.0.0.1:8081";
+    assert.equal(proxyMode({ ...env, TENGUBOX_DESKTOP_PROXY: local }), local);
+    assert.throws(() => proxyMode({ ...env, TENGUBOX_DESKTOP_PROXY: "inherited" }));
+  }
+});
 test("proxy accepts loopback only, strips bypass settings and preserves unrelated env", () => {
   const address = endpoint("http://127.0.0.1:8080");
   for (const bad of [
@@ -41,9 +58,11 @@ test("real HTTP sink discards payload and rejects CONNECT outside exact host:443
     "claude.ai.evil.invalid:443",
     "claude.ai:80",
     "api.segment.io:443",
+    "api.github.com:443",
+    "storage.googleapis.com:443",
   ])
     assert.equal(await request("CONNECT", target), 403);
   assert.equal(events[0].bytes, 6);
-  assert.equal(events.length, 5);
+  assert.equal(events.length, 7);
   assert.ok(!JSON.stringify(events).includes("hidden"));
 });

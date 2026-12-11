@@ -3,7 +3,14 @@ on:
   workflow_dispatch:
   push:
     branches: [acceptance/v0.2.0]
-    paths: ['.github/workflows/traffic.yml', 'scripts/traffic-macos.py']
+    paths:
+      - .github/workflows/traffic.yml
+      - scripts/traffic-macos.py
+      - scripts/update-desktop.py
+      - packages/desktop/**
+      - packages/netguard/desktop-*
+      - patches/desktop.json
+      - packages/cli-shim/index.cjs
 permissions:
   contents: read
 jobs:

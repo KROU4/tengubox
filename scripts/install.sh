@@ -4,7 +4,7 @@ root="$HOME/.tengubox"
 if [ -n "${1:-}" ]; then
   node "$1" install
 else
-  base='https://github.com/KROU4/tengubox/releases/download/v0.1.0'
+  base='https://github.com/KROU4/tengubox/releases/download/v0.2.0'
   umask 077
   mkdir -p "$root"
   stage=$(mktemp -d "$root/download.XXXXXXXX")

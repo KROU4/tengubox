@@ -3,6 +3,15 @@ const net = require("node:net");
 const { once } = require("node:events");
 const hosts = require("./desktop-hosts.json");
 const allowed = new Set(hosts);
+function proxyMode(env) {
+  const requested = env.TENGUBOX_DESKTOP_PROXY;
+  if (requested === "auto" || requested === "off") return requested;
+  if (requested) return endpoint(requested);
+  const upstream = Object.keys(env).some(
+    (key) => /^(https?|all)_proxy$/i.test(key) && env[key]?.trim(),
+  );
+  return upstream ? "inherited" : "auto";
+}
 function endpoint(value) {
   const url = new URL(value);
   if (
@@ -83,7 +92,7 @@ async function listen(port = 0, observe = () => {}) {
   server.listen(port, "127.0.0.1");
   await once(server, "listening");
   return {
-    address: "http://127.0.0.1:" + server.address().port,
+    address: `http://127.0.0.1:${server.address().port}`,
     close() {
       server.close();
       for (const s of sockets) s.destroy();
@@ -95,4 +104,4 @@ async function proxy(port = "8080") {
   const server = await listen(Number(port), (event) => console.log(JSON.stringify(event)));
   console.log(server.address);
 }
-module.exports = { configure, listen, endpoint, proxy };
+module.exports = { configure, listen, endpoint, proxyMode, proxy };

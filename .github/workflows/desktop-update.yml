@@ -5,6 +5,10 @@ on:
       - .github/workflows/desktop-update.yml
       - scripts/update-*
       - patches/desktop.json
+      - packages/desktop/**
+      - packages/netguard/desktop-*
+      - packages/cli-shim/index.cjs
+      - packages/core/install.cjs
   workflow_dispatch:
 permissions:
   contents: read

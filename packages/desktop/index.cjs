@@ -118,15 +118,23 @@ async function desktop(args, file) {
       else env[key] = process.env[key];
     }
   Object.assign(env, info.env);
-  const { listen, endpoint, configure } = require("../netguard/desktop-proxy.cjs");
-  const mode = process.env.TENGUBOX_DESKTOP_PROXY || "auto";
+  const { listen, proxyMode, configure } = require("../netguard/desktop-proxy.cjs");
+  const mode = proxyMode(env);
   const guard =
     mode === "auto"
       ? await listen(0, (event) => {
           if (process.env.TENGUBOX_PROXY_LOG === "1") console.log(JSON.stringify(event));
         })
       : null;
-  const address = guard?.address ?? (mode === "off" ? null : endpoint(mode));
+  const address = guard?.address ?? (["off", "inherited"].includes(mode) ? null : mode);
+  if (mode === "inherited") {
+    console.error("Desktop keeps the existing proxy. TenguBox proxy filtering is inactive.");
+  }
+  if (address) {
+    console.error(
+      "Desktop can connect directly despite HTTPS_PROXY. The proxy may block resources and updates.",
+    );
+  }
   const child = spawn(target.exe, args, {
     env: address ? configure(env, address) : env,
     detached: !guard,

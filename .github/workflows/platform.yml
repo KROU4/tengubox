@@ -7,6 +7,11 @@ on:
       - .github/workflows/platform.yml
       - scripts/platform-*
       - packages/netguard/hosts.cjs
+      - packages/netguard/verify.cjs
+      - packages/netguard/policy.cjs
+      - scripts/install.*
+      - scripts/uninstall.*
+      - scripts/verify.*
       - packages/core/install.cjs
 permissions:
   contents: read
