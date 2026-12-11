@@ -67,7 +67,7 @@ def snapshot():
 def signature(app):
     command(
         "codesign", "--verify", "--strict", "-R",
-        'identifier "com.anthropic.claudefordesktop" and anchor apple generic '
+        '=identifier "com.anthropic.claudefordesktop" and anchor apple generic '
         'and certificate leaf[subject.OU] = Q6L2SF6YDW',
         app,
     )
