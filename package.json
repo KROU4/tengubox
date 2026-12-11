@@ -1,0 +1,23 @@
+{
+  "name": "tengubox",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "tengubox": "dist/tengubox.cjs"
+  },
+  "scripts": {
+    "build": "esbuild packages/main.cjs --bundle --platform=node --target=node20 --outfile=dist/tengubox.cjs",
+    "lint": "biome lint packages tests scripts",
+    "format": "biome format --write packages tests scripts",
+    "test": "node --test",
+    "check": "npm run lint && npm run build && npm test && python -B -m unittest"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "esbuild": "0.28.2"
+  }
+}
