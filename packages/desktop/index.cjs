@@ -118,17 +118,31 @@ async function desktop(args, file) {
       else env[key] = process.env[key];
     }
   Object.assign(env, info.env);
+  const { listen, endpoint, configure } = require("../netguard/desktop-proxy.cjs");
+  const mode = process.env.TENGUBOX_DESKTOP_PROXY || "auto";
+  const guard =
+    mode === "auto"
+      ? await listen(0, (event) => {
+          if (process.env.TENGUBOX_PROXY_LOG === "1") console.log(JSON.stringify(event));
+        })
+      : null;
+  const address = guard?.address ?? (mode === "off" ? null : endpoint(mode));
   const child = spawn(target.exe, args, {
-    env,
-    detached: true,
+    env: address ? configure(env, address) : env,
+    detached: !guard,
     stdio: "ignore",
     windowsHide: false,
   });
   await new Promise((ok, fail) => {
-    child.once("error", fail);
+    child.once("error", (e) => {
+      guard?.close();
+      fail(e);
+    });
     child.once("spawn", ok);
   });
-  child.unref();
+  if (guard) {
+    child.once("exit", () => guard.close());
+  } else child.unref();
   record(info);
   console.log(basename(target.exe), info.version, "pid", child.pid, "launched. Archive unchanged.");
 }
