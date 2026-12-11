@@ -1,0 +1,18 @@
+{
+  "sampleUTC": "2026-12-11T22:04:55.6449841Z",
+  "version": "19.9903.1",
+  "started": "2026-12-11T21:43:16.761Z",
+  "pid": 7120,
+  "launcher": 19908,
+  "listener": "127.0.0.1",
+  "port": 54879,
+  "stateHash": "85c7ed7770a4ccd6fe24ce6f4daffc78106717f267ad9fd986f5862fa4162201",
+  "measuredAsar": "85c7ed7770a4ccd6fe24ce6f4daffc78106717f267ad9fd986f5862fa4162201",
+  "proxyOutput": [
+    "claude.exe 19.9903.1 pid 7120 launched. Archive unchanged."
+  ],
+  "proxyAfterIdle": [
+    "claude.exe 19.9903.1 pid 7120 launched. Archive unchanged."
+  ],
+  "afterIdleUTC": "2026-12-11T22:15:23.7383872Z"
+}
